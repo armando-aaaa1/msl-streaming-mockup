@@ -32,6 +32,7 @@ import {
   TITLES,
   TOP10,
   UPCOMING,
+  GAME_HUBS,
   byId,
   img,
   type Sport,
@@ -392,6 +393,199 @@ function Hero({
   )
 }
 
+
+/* ---------------- Game Hub (ESPN+ / NBA App style) ---------------- */
+
+type Hub = (typeof GAME_HUBS)[string]
+
+function Scoreboard({
+  t,
+  hub,
+  inList,
+  onPlay,
+  onToggleList,
+}: {
+  t: Title
+  hub: Hub
+  inList: boolean
+  onPlay: (t: Title, feed?: number) => void
+  onToggleList: (id: string) => void
+})
+{
+  const live = t.badge === 'LIVE'
+  const upcoming = t.badge === 'TONIGHT' || t.badge === 'TOMORROW'
+  const venue = t.specs.find((x) => x.label === 'Venue')?.value
+  return (
+    <div className="ott-sb">
+      <div className="ott-sb-top">
+        <MslLogo variant="white" className="ott-hero-brand-logo" />
+        <span className="ott-sb-league">{t.sport.toUpperCase()} · {t.title.includes('Game 7') ? 'GAME 7' : upcoming ? 'UPCOMING' : 'MSL'}</span>
+        {live ? <LiveBadge small /> : <span className="ott-chip">{t.when ?? t.badge}</span>}
+        {live && t.viewers && <span className="ott-sb-viewers">{t.viewers}</span>}
+      </div>
+      <div className="ott-sb-board">
+        <div className="ott-sb-side">
+          <div className="ott-sb-name">{hub.a.name}</div>
+          <div className="ott-sb-sub">{hub.a.sub}</div>
+        </div>
+        <div className="ott-sb-center">
+          {hub.a.score !== undefined ? (
+            <div className="ott-sb-score">
+              <span>{hub.a.score}</span>
+              <span className="ott-sb-dash">–</span>
+              <span>{hub.b.score}</span>
+            </div>
+          ) : (
+            <div className="ott-sb-vs">VS</div>
+          )}
+          <div className="ott-sb-clock">
+            <span className="ott-sb-period">{hub.period}</span>
+            <span className="ott-sb-time">{hub.clock}</span>
+          </div>
+        </div>
+        <div className="ott-sb-side ott-sb-side-b">
+          <div className="ott-sb-name">{hub.b.name}</div>
+          <div className="ott-sb-sub">{hub.b.sub}</div>
+        </div>
+      </div>
+      <div className="ott-sb-foot">
+        <div className="ott-sb-info">
+          {venue && <span>{venue}</span>}
+          <span className="ott-dot-sep">·</span>
+          <span>{t.year}</span>
+        </div>
+        <div className="ott-modal-cta ott-sb-cta">
+          <button className="ott-btn ott-btn-white" onClick={() => onPlay(t, 0)}>
+            <Play size={20} fill="currentColor" />
+            {live ? 'Watch Live' : upcoming ? 'Watch Pregame' : 'Watch Replay'}
+          </button>
+          <button
+            className={`ott-round ott-round-lg ${inList ? 'ott-round-on' : ''}`}
+            onClick={() => onToggleList(t.id)}
+            aria-label={inList ? 'Remove from My List' : 'Add to My List'}
+          >
+            {inList ? <Check size={20} /> : <Plus size={20} />}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function GameHubBody({
+  t,
+  hub,
+  onPlay,
+  onOpen,
+}: {
+  t: Title
+  hub: Hub
+  onPlay: (t: Title, feed?: number) => void
+  onOpen: (t: Title) => void
+})
+{
+  const live = t.badge === 'LIVE'
+  const more = useMemo(() => {
+    const games = MATCHUPS.filter((x) => x.id !== t.id)
+    return [...games.filter((x) => x.badge === 'LIVE'), ...games.filter((x) => x.badge !== 'LIVE')].slice(0, 6)
+  }, [t])
+  const feedDesc = [
+    live ? 'Main feed with commentary' : 'Full broadcast',
+    'Close-up angle from the action',
+    'Breakdown angle with analysis',
+    'Coaching view with telestration',
+  ]
+  return (
+    <div className="ott-hub">
+      <section className="ott-hub-section">
+        <h3 className="ott-modal-h3 ott-hub-h3">Broadcast Feeds</h3>
+        <div className="ott-feeds">
+          {hub.feeds.map((f, i) => (
+            <button key={f} className={`ott-feed ${i === 0 ? 'is-primary' : ''}`} onClick={() => onPlay(t, i)}>
+              <span className="ott-feed-media">
+                <img src={img(t.image)} alt="" loading="lazy" className={`ott-feed-img ott-feed-img-${i}`} />
+                <span className="ott-feed-play">
+                  <Play size={18} fill="currentColor" />
+                </span>
+                {live && (
+                  <span className="ott-feed-live">
+                    <LiveBadge small />
+                  </span>
+                )}
+              </span>
+              <span className="ott-feed-name">{f}</span>
+              <span className="ott-feed-desc">{feedDesc[i]}</span>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <div className="ott-hub-cols">
+        <section className="ott-hub-section">
+          <h3 className="ott-modal-h3 ott-hub-h3">{hub.statsTitle}</h3>
+          <div className="ott-stats">
+            <div className="ott-stats-head">
+              <span>{hub.a.name}</span>
+              <span>{hub.b.name}</span>
+            </div>
+            {hub.stats.map((st) => (
+              <div key={st.label} className="ott-stat">
+                <div className="ott-stat-row">
+                  <span className="ott-stat-val">{st.a}</span>
+                  <span className="ott-stat-label">{st.label}</span>
+                  <span className="ott-stat-val ott-stat-val-b">{st.b}</span>
+                </div>
+                <div className="ott-stat-bar">
+                  <span className="ott-stat-bar-a" style={{ width: `${st.aShare}%` }} />
+                  <span className="ott-stat-bar-b" style={{ width: `${100 - st.aShare}%` }} />
+                </div>
+              </div>
+            ))}
+          </div>
+          <p className="ott-hub-desc">{t.longDescription}</p>
+        </section>
+
+        <section className="ott-hub-section">
+          <h3 className="ott-modal-h3 ott-hub-h3">{live ? 'Key Plays · Live Timeline' : 'Game Preview'}</h3>
+          <ol className="ott-plays">
+            {hub.plays.map((p, i) => (
+              <li key={p.time + p.text}>
+                <button className="ott-play" onClick={() => onPlay(t, 0)} aria-label={`Watch ${p.text}`}>
+                  <span className={`ott-play-dot ${i === 0 && live ? 'is-live' : ''}`} />
+                  <span className="ott-play-time">{p.time}</span>
+                  <span className="ott-play-text">
+                    {p.text}
+                    {p.tag && <span className="ott-play-tag">{p.tag}</span>}
+                  </span>
+                  <Play size={14} className="ott-play-icon" fill="currentColor" />
+                </button>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </div>
+
+      <section className="ott-hub-section ott-hub-more">
+        <h3 className="ott-modal-h3 ott-hub-h3">More Live &amp; Upcoming Games</h3>
+        <div className="ott-more-grid">
+          {more.map((m) => (
+            <button key={m.id} className="ott-more-card" onClick={() => onOpen(m)}>
+              <div className="ott-more-media">
+                <img src={img(m.image)} alt={m.title} loading="lazy" />
+                <div className="ott-card-badge">
+                  <Badge t={m} />
+                </div>
+              </div>
+              <div className="ott-more-title">{m.short}</div>
+              <div className="ott-more-sub">{m.sport}</div>
+            </button>
+          ))}
+        </div>
+      </section>
+    </div>
+  )
+}
+
 /* ---------------- Detail modal ---------------- */
 
 function DetailModal({
@@ -405,11 +599,12 @@ function DetailModal({
   t: Title
   list: string[]
   onClose: () => void
-  onPlay: (t: Title) => void
+  onPlay: (t: Title, feed?: number) => void
   onOpen: (t: Title) => void
   onToggleList: (id: string) => void
 }) {
   const inList = list.includes(t.id)
+  const hub = t.kind === 'matchup' ? GAME_HUBS[t.id] : undefined
   const more = useMemo(() => {
     const same = TITLES.filter((x) => x.id !== t.id && (x.sport === t.sport || x.kind === t.kind))
     const rest = TITLES.filter((x) => x.id !== t.id && !same.includes(x))
@@ -424,7 +619,7 @@ function DetailModal({
 
   return (
     <div className="ott-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-label={t.title}>
-      <div className="ott-modal" onClick={(e) => e.stopPropagation()}>
+      <div className={`ott-modal ${hub ? 'ott-modal-hub' : ''} `} onClick={(e) => e.stopPropagation()}>
         <button className="ott-close" onClick={onClose} aria-label="Close">
           <X size={22} />
         </button>
@@ -432,29 +627,37 @@ function DetailModal({
           <div className="ott-modal-hero">
             <img src={img(t.image)} alt={t.title} />
             <div className="ott-modal-hero-fade" />
+            {hub ? (
+              <Scoreboard t={t} hub={hub} inList={inList} onPlay={onPlay} onToggleList={onToggleList} />
+            ) : (
             <div className="ott-modal-hero-content">
-              <div className="ott-hero-kicker">
-                <MslLogo variant="white" className="ott-hero-brand-logo" />
-                <span className="ott-hero-kicker-text">
-                  {t.kind === 'original' ? 'ORIGINAL' : t.badge === 'LIVE' ? 'LIVE EVENT' : t.sport.toUpperCase()}
-                </span>
-              </div>
-              <h2 className="ott-modal-title">{t.title}</h2>
-              <div className="ott-modal-cta">
-                <button className="ott-btn ott-btn-white" onClick={() => onPlay(t)}>
-                  <Play size={20} fill="currentColor" />
-                  {t.badge === 'LIVE' ? 'Watch Live' : upcoming ? 'Watch Trailer' : 'Play'}
-                </button>
-                <button
-                  className={`ott-round ott-round-lg ${inList ? 'ott-round-on' : ''}`}
-                  onClick={() => onToggleList(t.id)}
-                  aria-label={inList ? 'Remove from My List' : 'Add to My List'}
-                >
-                  {inList ? <Check size={20} /> : <Plus size={20} />}
-                </button>
-              </div>
+                <div className="ott-hero-kicker">
+                  <MslLogo variant="white" className="ott-hero-brand-logo" />
+                  <span className="ott-hero-kicker-text">
+                    {t.kind === 'original' ? 'ORIGINAL' : t.badge === 'LIVE' ? 'LIVE EVENT' : t.sport.toUpperCase()}
+                  </span>
+                </div>
+                <h2 className="ott-modal-title">{t.title}</h2>
+                <div className="ott-modal-cta">
+                  <button className="ott-btn ott-btn-white" onClick={() => onPlay(t)}>
+                    <Play size={20} fill="currentColor" />
+                    {t.badge === 'LIVE' ? 'Watch Live' : upcoming ? 'Watch Trailer' : 'Play'}
+                  </button>
+                  <button
+                    className={`ott-round ott-round-lg ${inList ? 'ott-round-on' : ''}`}
+                    onClick={() => onToggleList(t.id)}
+                    aria-label={inList ? 'Remove from My List' : 'Add to My List'}
+                  >
+                    {inList ? <Check size={20} /> : <Plus size={20} />}
+                  </button>
+                </div>
             </div>
+            )}
           </div>
+          {hub ? (
+            <GameHubBody t={t} hub={hub} onPlay={onPlay} onOpen={onOpen} />
+          ) : (
+            <>
           <div className="ott-modal-body">
             <div className="ott-modal-main">
               <div className="ott-modal-meta">
@@ -526,6 +729,8 @@ function DetailModal({
               ))}
             </div>
           </div>
+            </>
+          )}
         </div>
       </div>
     </div>
@@ -544,14 +749,15 @@ function fmt(sec: number) {
   return `${h > 0 ? `${h}:` : ''}${h > 0 ? String(m).padStart(2, '0') : m}:${String(ss).padStart(2, '0')}`
 }
 
-function Player({ t, onClose }: { t: Title; onClose: () => void }) {
+function Player({ t, onClose, initialAngle = 0 }: { t: Title; onClose: () => void; initialAngle?: number }) {
   const live = t.badge === 'LIVE'
   const duration = live ? 7200 : 3120
   const [playing, setPlaying] = useState(true)
   const [pos, setPos] = useState(live ? duration - 134 : 420)
   const [muted, setMuted] = useState(false)
   const [volume, setVolume] = useState(80)
-  const [angle, setAngle] = useState(ANGLES[0])
+  const angles: readonly string[] = GAME_HUBS[t.id]?.feeds ?? ANGLES
+  const [angle, setAngle] = useState(angles[initialAngle] ?? angles[0])
   const [angleOpen, setAngleOpen] = useState(false)
   const [idle, setIdle] = useState(false)
 
@@ -589,7 +795,7 @@ function Player({ t, onClose }: { t: Title; onClose: () => void }) {
   }, [duration])
 
   const pct = (pos / duration) * 100
-  const angleClass = ANGLES.indexOf(angle)
+  const angleClass = angles.indexOf(angle)
 
   return (
     <div className={`ott-player ${idle && playing ? 'is-idle' : ''}`} role="dialog" aria-modal="true" aria-label={`Playing ${t.title}`}>
@@ -711,7 +917,7 @@ function Player({ t, onClose }: { t: Title; onClose: () => void }) {
               {angleOpen && (
                 <div className="ott-angle-menu" role="listbox">
                   <div className="ott-angle-menu-title">Commentary & Camera Angle</div>
-                  {ANGLES.map((a) => (
+                  {angles.map((a) => (
                     <button
                       key={a}
                       role="option"
@@ -874,6 +1080,7 @@ export function StreamingApp() {
   const [list, setList] = useState<string[]>(loadList)
   const [detail, setDetail] = useState<Title | null>(null)
   const [player, setPlayer] = useState<Title | null>(null)
+  const [playerFeed, setPlayerFeed] = useState(0)
   const [searchOpen, setSearchOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [scrolled, setScrolled] = useState(false)
@@ -955,8 +1162,9 @@ export function StreamingApp() {
     setPlayer(null)
     setDetail(t)
   }
-  const play = (t: Title) => {
+  const play = (t: Title, feed = 0) => {
     setDetail(null)
+    setPlayerFeed(feed)
     setPlayer(t)
   }
 
@@ -1285,7 +1493,7 @@ export function StreamingApp() {
       {detail && (
         <DetailModal t={detail} list={list} onClose={() => setDetail(null)} onPlay={play} onOpen={openDetail} onToggleList={toggleList} />
       )}
-      {player && <Player t={player} onClose={() => setPlayer(null)} />}
+      {player && <Player key={`${player.id}-${playerFeed}`} t={player} initialAngle={playerFeed} onClose={() => setPlayer(null)} />}
       {toast && <div className="ott-toast">{toast}</div>}
     </div>
   )

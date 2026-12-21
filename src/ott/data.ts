@@ -132,7 +132,7 @@ export const TITLES: Title[] = [
   {
     id: 'senna-verstappen',
     kind: 'matchup',
-    title: 'Senna vs. Verstappen: Monaco at Night',
+    title: 'Senna vs. Verstappen: Monaco',
     short: 'Senna vs. Verstappen',
     sport: 'Formula 1',
     image: IMG.sennaVerstappen,
@@ -140,14 +140,14 @@ export const TITLES: Title[] = [
     meta: ['LIVE NOW', '4K HDR', 'Dolby Atmos', '760K watching'],
     description: 'Senna in the McLaren MP4/4 against Verstappen in the RB19, wheel to wheel through the streets of Monaco.',
     longDescription:
-      'The greatest qualifier of all time against the most dominant modern champion. Ayrton Senna and Max Verstappen race 78 laps at Monaco under lights, with onboard cameras, a timing tower and team radio.',
+      'The greatest qualifier of all time against the most dominant modern champion. Ayrton Senna and Max Verstappen race 78 laps through the streets of Monaco, with onboard cameras, a timing tower and team radio.',
     viewers: '760K watching',
     scorebug: 'LAP 58/78  ·  SENNA P1  ·  VER +0.4s',
     rating: 'TV-PG',
     year: '1988 vs 2023',
     duration: 'Live',
     specs: [
-      { label: 'Venue', value: 'Circuit de Monaco, night race' },
+      { label: 'Venue', value: 'Circuit de Monaco' },
       { label: 'Era', value: "Senna '88 MP4/4 vs. Verstappen '23 RB19" },
       { label: 'Format', value: '78 laps, era-balanced cars' },
       { label: 'Broadcast crew', value: crew('David Croft', 'Martin Brundle') },
@@ -224,8 +224,8 @@ export const TITLES: Title[] = [
   {
     id: 'brazil-argentina',
     kind: 'matchup',
-    title: "Brazil '70 vs. Argentina '22",
-    short: "Brazil '70 vs. Argentina '22",
+    title: "'70 Brazil vs. '22 Argentina",
+    short: "'70 Brazil vs. '22 Argentina",
     sport: 'Soccer',
     image: IMG.brazilArgentina,
     badge: 'LIVE',
@@ -604,9 +604,18 @@ export const byId = (id: string) => TITLES.find((t) => t.id === id)!
 
 export const MATCHUPS = TITLES.filter((t) => t.kind === 'matchup')
 export const ORIGINALS = TITLES.filter((t) => t.kind === 'original')
-export const LIVE = TITLES.filter((t) => t.badge === 'LIVE')
+const LIVE_ORDER = [
+  'jordan-lebron',
+  'brazil-argentina',
+  'ali-tyson',
+  'senna-verstappen',
+  'bulls-warriors',
+  'gretzky-mcdavid',
+  'khabib-gsp',
+]
+export const LIVE = LIVE_ORDER.map(byId)
 
-export const HERO_IDS = ['jordan-lebron', 'ali-tyson', 'senna-verstappen', 'bulls-warriors']
+export const HERO_IDS = ['jordan-lebron', 'bulls-warriors', 'brazil-argentina', 'ali-tyson']
 
 export interface ContinueItem {
   id: string
@@ -662,3 +671,227 @@ export const UPCOMING: ScheduleItem[] = [
   { id: 'orig-century', label: 'THU 8:00 PM ET', live: false, channel: 'MSL Originals' },
   { id: 'orig-ice', label: 'FRI 7:00 PM ET', live: false, channel: 'MSL Originals' },
 ]
+
+/* ---------------- Game Hub (ESPN+ / NBA App style) data ---------------- */
+
+export interface HubSide {
+  name: string
+  sub: string
+  score?: string
+}
+
+export interface HubStat {
+  label: string
+  a: string
+  b: string
+  /** 0-100 share for side A, drives the comparison bar */
+  aShare: number
+}
+
+export interface HubPlay {
+  time: string
+  text: string
+  tag?: string
+}
+
+export interface GameHub {
+  a: HubSide
+  b: HubSide
+  clock: string
+  period: string
+  statsTitle: string
+  stats: HubStat[]
+  plays: HubPlay[]
+  /** Sport-specific names for the 4 broadcast feeds */
+  feeds: [string, string, string, string]
+}
+
+const share = (a: number, b: number) => Math.round((a / (a + b)) * 100)
+
+export const GAME_HUBS: Record<string, GameHub> = {
+  'jordan-lebron': {
+    a: { name: 'Jordan', sub: "'96 Bulls · 3-3 series", score: '104' },
+    b: { name: 'LeBron', sub: "'16 Cavaliers · 3-3 series", score: '101' },
+    clock: '2:14',
+    period: '4th Quarter',
+    statsTitle: 'Team Stats',
+    stats: [
+      { label: 'Points', a: '104', b: '101', aShare: share(104, 101) },
+      { label: 'FG%', a: '51.2%', b: '47.8%', aShare: share(51.2, 47.8) },
+      { label: '3PT%', a: '33.3%', b: '41.7%', aShare: share(33.3, 41.7) },
+      { label: 'Rebounds', a: '44', b: '38', aShare: share(44, 38) },
+      { label: 'Assists', a: '27', b: '24', aShare: share(27, 24) },
+      { label: 'Turnovers', a: '9', b: '12', aShare: share(9, 12) },
+    ],
+    plays: [
+      { time: 'Q4 2:41', text: 'Jordan turnaround jumper over LeBron', tag: 'Jordan +2' },
+      { time: 'Q4 3:05', text: 'LeBron coast-to-coast layup and foul', tag: 'LeBron +3' },
+      { time: 'Q4 4:32', text: 'Pippen steal leads to a Rodman putback', tag: 'Jordan +2' },
+      { time: 'Q4 6:10', text: 'LeBron step-back three from the wing', tag: 'LeBron +3' },
+      { time: 'Q3 0:48', text: 'Jordan splits two defenders for the and-one', tag: 'Jordan +3' },
+      { time: 'Q1 8:15', text: 'Opening tip won by the Bulls' },
+    ],
+    feeds: ['Main Broadcast · 4K HDR', 'Courtside Cam', 'Iso Cam · Jordan vs. LeBron', "Coach's Film Room"],
+  },
+  'bulls-warriors': {
+    a: { name: "'96 Bulls", sub: 'Series tied 1-1', score: '82' },
+    b: { name: "'17 Warriors", sub: 'Series tied 1-1', score: '79' },
+    clock: '4:12',
+    period: '3rd Quarter',
+    statsTitle: 'Team Stats',
+    stats: [
+      { label: 'Points', a: '82', b: '79', aShare: share(82, 79) },
+      { label: 'FG%', a: '49.3%', b: '46.1%', aShare: share(49.3, 46.1) },
+      { label: '3PT%', a: '30.8%', b: '43.5%', aShare: share(30.8, 43.5) },
+      { label: 'Rebounds', a: '36', b: '29', aShare: share(36, 29) },
+      { label: 'Assists', a: '21', b: '25', aShare: share(21, 25) },
+      { label: 'Turnovers', a: '7', b: '10', aShare: share(7, 10) },
+    ],
+    plays: [
+      { time: 'Q3 4:40', text: 'Jordan baseline fadeaway over Klay Thompson', tag: 'Bulls +2' },
+      { time: 'Q3 5:12', text: 'Curry pulls up from 30 feet', tag: 'Warriors +3' },
+      { time: 'Q3 6:55', text: 'Rodman offensive rebound and kick-out to Kerr', tag: 'Bulls +3' },
+      { time: 'Q2 1:02', text: 'Durant crossover into a mid-range jumper', tag: 'Warriors +2' },
+      { time: 'Q1 9:30', text: 'Pippen blocks Durant at the rim' },
+    ],
+    feeds: ['Main Broadcast · 4K HDR', 'Courtside Cam', 'Iso Cam', "Coach's Film Room"],
+  },
+  'brazil-argentina': {
+    a: { name: "Brazil '70", sub: 'World Cup of Eras final', score: '2' },
+    b: { name: "Argentina '22", sub: 'World Cup of Eras final', score: '2' },
+    clock: "78'",
+    period: 'Second Half',
+    statsTitle: 'Match Stats',
+    stats: [
+      { label: 'Possession', a: '54%', b: '46%', aShare: 54 },
+      { label: 'Shots on Target', a: '7', b: '5', aShare: share(7, 5) },
+      { label: 'Expected Goals (xG)', a: '2.3', b: '1.9', aShare: share(2.3, 1.9) },
+      { label: 'Corners', a: '6', b: '4', aShare: share(6, 4) },
+      { label: 'Fouls', a: '11', b: '13', aShare: share(11, 13) },
+    ],
+    plays: [
+      { time: "78'", text: 'Messi curls a free kick off the crossbar', tag: 'Close call' },
+      { time: "71'", text: "Di María finishes a counter for Argentina", tag: '2 - 2' },
+      { time: "63'", text: 'Pelé chips the keeper after a Jairzinho cross', tag: '2 - 1' },
+      { time: "55'", text: 'Messi free kick bends into the top corner', tag: '1 - 1' },
+      { time: "23'", text: 'Jairzinho heads in from a Carlos Alberto cross', tag: '1 - 0' },
+    ],
+    feeds: ['Main Broadcast · 4K HDR', 'Pitchside Cam', 'Tactical Cam', "Coach's Film Room"],
+  },
+  'ali-tyson': {
+    a: { name: 'Muhammad Ali', sub: '1974 · judges 86-85-86' , score: '86' },
+    b: { name: 'Mike Tyson', sub: '1988 · judges 85-86-85', score: '85' },
+    clock: '1:42',
+    period: 'Round 9 of 12',
+    statsTitle: 'Punch Stats',
+    stats: [
+      { label: 'Power Punches Landed', a: '78', b: '96', aShare: share(78, 96) },
+      { label: 'Jabs Landed', a: '142', b: '71', aShare: share(142, 71) },
+      { label: 'Total Punches Landed', a: '220', b: '167', aShare: share(220, 167) },
+      { label: 'Accuracy', a: '38%', b: '44%', aShare: share(38, 44) },
+      { label: 'Knockdowns', a: '0', b: '1', aShare: 30 },
+    ],
+    plays: [
+      { time: 'RD 9 2:05', text: "Ali snaps Tyson's head back with a straight right", tag: 'Ali' },
+      { time: 'RD 8 0:41', text: 'Tyson left hook finds the body', tag: 'Tyson' },
+      { time: 'RD 7 1:18', text: 'Tyson drops Ali with a right uppercut', tag: 'Knockdown' },
+      { time: 'RD 5 2:30', text: 'Ali lands a four-punch combination on the ropes', tag: 'Ali' },
+      { time: 'RD 1 2:50', text: 'Ali opens with the jab and circles left' },
+    ],
+    feeds: ['Main Broadcast · 4K HDR', 'Ringside Cam', 'Corner Iso Cam', "Coach's Film Room"],
+  },
+  'senna-verstappen': {
+    a: { name: 'Ayrton Senna', sub: "'88 McLaren MP4/4 · P1", score: 'P1' },
+    b: { name: 'Max Verstappen', sub: "'23 Red Bull RB19 · P2", score: '+0.4s' },
+    clock: 'Lap 58/78',
+    period: 'Monaco Grand Prix',
+    statsTitle: 'Race Stats',
+    stats: [
+      { label: 'Fastest Lap', a: '1:14.212', b: '1:14.088', aShare: 50 },
+      { label: 'Top Speed', a: '291 km/h', b: '296 km/h', aShare: share(291, 296) },
+      { label: 'Gap to Leader', a: 'Leader', b: '+0.4s', aShare: 55 },
+      { label: 'Pit Stops', a: '1', b: '2', aShare: share(1, 2) },
+      { label: 'Laps Led', a: '31', b: '27', aShare: share(31, 27) },
+    ],
+    plays: [
+      { time: 'Lap 58', text: 'Verstappen closes to 0.4s through the tunnel', tag: 'Live' },
+      { time: 'Lap 52', text: 'Senna sets the fastest lap of the race', tag: 'Senna' },
+      { time: 'Lap 41', text: 'Senna passes Verstappen into the Nouvelle Chicane', tag: 'Lead change' },
+      { time: 'Lap 19', text: 'Verstappen undercut works, takes P1', tag: 'Verstappen' },
+      { time: 'Lap 1', text: 'Senna leads into Sainte Dévote from pole' },
+    ],
+    feeds: ['Main Broadcast · 4K HDR', 'Pit Wall Cam', 'Onboard Tactical Cam', "Team Radio & Film Room"],
+  },
+  'khabib-gsp': {
+    a: { name: 'Khabib Nurmagomedov', sub: '2020 · judges 19-18-19', score: '19' },
+    b: { name: 'Georges St-Pierre', sub: '2013 · judges 19-19-18', score: '18' },
+    clock: '2:37',
+    period: 'Round 3 of 5',
+    statsTitle: 'Fight Stats',
+    stats: [
+      { label: 'Significant Strikes', a: '31', b: '44', aShare: share(31, 44) },
+      { label: 'Takedowns', a: '4', b: '1', aShare: share(4, 1) },
+      { label: 'Control Time', a: '4:52', b: '1:10', aShare: 80 },
+      { label: 'Takedown Defense', a: '100%', b: '43%', aShare: 70 },
+    ],
+    plays: [
+      { time: 'RD 3 3:10', text: 'Khabib chains a single-leg into top control', tag: 'Khabib' },
+      { time: 'RD 2 1:44', text: 'GSP lands a clean jab-cross combination', tag: 'GSP' },
+      { time: 'RD 1 0:58', text: 'Khabib drives GSP to the fence', tag: 'Khabib' },
+    ],
+    feeds: ['Main Broadcast · 4K HDR', 'Cage-side Cam', 'Octagon Overhead Cam', "Coach's Film Room"],
+  },
+  'gretzky-mcdavid': {
+    a: { name: 'Gretzky', sub: "'85 Oilers", score: '4' },
+    b: { name: 'McDavid', sub: "'23 Oilers", score: '4' },
+    clock: '6:10',
+    period: '3rd Period',
+    statsTitle: 'Game Stats',
+    stats: [
+      { label: 'Shots on Goal', a: '29', b: '33', aShare: share(29, 33) },
+      { label: 'Faceoff %', a: '52%', b: '48%', aShare: 52 },
+      { label: 'Power Play', a: '2/3', b: '1/4', aShare: 65 },
+      { label: 'Hits', a: '18', b: '22', aShare: share(18, 22) },
+    ],
+    plays: [
+      { time: '3RD 7:02', text: 'McDavid splits the defense on a breakaway, saved', tag: 'Close call' },
+      { time: '2ND 4:15', text: 'Gretzky no-look pass sets up the tying goal', tag: '4 - 4' },
+      { time: '1ST 11:40', text: 'Gretzky scores from behind the net', tag: '1 - 0' },
+    ],
+    feeds: ['Main Broadcast · 4K HDR', 'Ice-level Cam', 'Overhead Tactical Cam', "Coach's Film Room"],
+  },
+  'patriots-chiefs': {
+    a: { name: "'07 Patriots", sub: 'Undefeated regular season' },
+    b: { name: "'20 Chiefs", sub: 'Super Bowl LIV champions' },
+    clock: '8:00 PM ET',
+    period: 'Tonight',
+    statsTitle: 'Season Stats',
+    stats: [
+      { label: 'Points per Game', a: '36.8', b: '29.6', aShare: share(36.8, 29.6) },
+      { label: 'Passing Yards per Game', a: '296', b: '303', aShare: share(296, 303) },
+      { label: 'Points Allowed per Game', a: '17.1', b: '19.0', aShare: share(19.0, 17.1) },
+    ],
+    plays: [
+      { time: '7:30 PM ET', text: 'Pregame show: Brady vs. Mahomes' },
+      { time: '8:00 PM ET', text: 'Kickoff' },
+    ],
+    feeds: ['Main Broadcast · 4K HDR', 'Sideline Cam', 'All-22 Tactical Cam', "Coach's Film Room"],
+  },
+  'ruth-ohtani': {
+    a: { name: 'Babe Ruth', sub: "'27 Yankees" },
+    b: { name: 'Shohei Ohtani', sub: "'23 Angels" },
+    clock: '7:30 PM ET',
+    period: 'Tomorrow',
+    statsTitle: 'Season Stats',
+    stats: [
+      { label: 'Home Runs', a: '60', b: '44', aShare: share(60, 44) },
+      { label: 'Batting Average', a: '.356', b: '.304', aShare: share(356, 304) },
+      { label: 'Pitching ERA', a: '2.28', b: '3.14', aShare: share(3.14, 2.28) },
+    ],
+    plays: [
+      { time: '7:00 PM ET', text: 'Pregame show: Two-way legends' },
+      { time: '7:30 PM ET', text: 'First pitch' },
+    ],
+    feeds: ['Main Broadcast · 4K HDR', 'Dugout Cam', 'Pitch Tracker Cam', "Coach's Film Room"],
+  },
+}
