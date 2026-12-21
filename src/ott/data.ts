@@ -625,7 +625,7 @@ export interface ContinueItem {
 }
 
 export const CONTINUE: ContinueItem[] = [
-  { id: 'bulls-warriors', progress: 64, label: 'Q3 4:12 · 28m left' },
+  { id: 'patriots-chiefs', progress: 30, label: 'Pre-game · kicks off 8:00 PM ET' },
   { id: 'orig-fight-camp', progress: 38, label: 'Episode 2 · 26m left' },
   { id: 'khabib-gsp', progress: 52, label: 'RD 3 2:37 · 14m left' },
   { id: 'orig-monaco', progress: 81, label: '16m left' },
@@ -638,7 +638,7 @@ export const TOP10 = [
   'jordan-lebron',
   'brazil-argentina',
   'ali-tyson',
-  'bulls-warriors',
+  'patriots-chiefs',
   'senna-verstappen',
   'orig-reborn',
   'gretzky-mcdavid',
