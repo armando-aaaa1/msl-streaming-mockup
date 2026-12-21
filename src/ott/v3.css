@@ -454,7 +454,7 @@
 .ott-hero-kicker { margin-bottom: 8px; }
 
 /* push hero image below the fixed nav + score strip */
-.ott-hero { margin-top: 124px; }
+.ott-hero { margin-top: 0 !important; }
 .v3-hero-ticker { justify-self: start; }
 .ott-hero-slide .v3-soccer .v3-soccer-crest { height: 50%; top: 36%; }
 .ott-hero-slide .v3-soccer .v3-soccer-vs { top: 36%; font-size: 46px; }
@@ -511,4 +511,43 @@
   position: absolute; inset: 0;
   background: linear-gradient(135deg, #fdd023 0%, #7d48b8 48%, #461d7c 100%);
   clip-path: polygon(58% 0, 100% 0, 100% 100%, 42% 100%);
+}
+
+/* Smooth infinite sports-betting ticker carousel with generous tile spacing */
+.v3-strip {
+  overflow: hidden;
+  margin-top: 72px !important;
+  padding: 0 !important;
+}
+.v3-strip-marquee {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: msl-ticker-scroll 52s linear infinite;
+}
+.v3-strip:hover .v3-strip-marquee {
+  animation-play-state: paused;
+}
+.v3-strip-group {
+  display: flex;
+  flex: 0 0 auto;
+}
+.ott .v3-strip-tile {
+  flex: 0 0 auto;
+  min-width: 248px;
+  padding: 11px 32px 12px !important;
+  gap: 3px;
+  border-right: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-sizing: border-box;
+}
+.v3-strip-main {
+  gap: 10px !important;
+}
+@keyframes msl-ticker-scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+@media (max-width: 900px) {
+  .v3-strip { margin-top: 60px !important; }
+  .ott .v3-strip-tile { min-width: 220px; padding: 10px 24px 11px !important; }
 }

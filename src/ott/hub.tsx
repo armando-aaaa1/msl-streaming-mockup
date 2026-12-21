@@ -115,33 +115,35 @@ export function FanBadge({ id, small }: { id: string; small?: boolean }) {
 
 export function ScoreStrip({ onPick }: { onPick: (t: Title) => void }) {
   const base = import.meta.env.BASE_URL
+  const renderTile = (s: (typeof SCORE_STRIP)[number], suffix: string) => {
+    const t = byId(s.id)
+    return (
+      <button key={`${s.id}-${suffix}`} className={`v3-strip-tile ${s.live ? 'is-live' : ''}`} onClick={() => onPick(t)} aria-label={`${t.short}, ${s.status} ${s.score}`}>
+        <span className="v3-strip-sport">{s.sport}</span>
+        <span className="v3-strip-main">
+          {isSoccer(t) ? (
+            <span className="v3-strip-crests">
+              <img src={`${base}images/crest-brazil-v3.png?v=3`} alt="" />
+              <img src={`${base}images/crest-argentina-v3.png?v=3`} alt="" />
+            </span>
+          ) : null}
+          <span className="v3-strip-abbr">{s.abbr}</span>
+          <span className="v3-strip-score">{s.score}</span>
+        </span>
+        <span className="v3-strip-status">
+          {s.live && <span className="ott-live-dot" />}
+          {s.status}
+          {s.viewers && <span className="v3-strip-viewers"> · {s.viewers}</span>}
+        </span>
+        {s.odds && <span className="v3-strip-odds">{s.odds}</span>}
+      </button>
+    )
+  }
   return (
     <div className="v3-strip" role="region" aria-label="Today's live and upcoming matchups">
-      <div className="v3-strip-track">
-        {SCORE_STRIP.map((s) => {
-          const t = byId(s.id)
-          return (
-            <button key={s.id} className={`v3-strip-tile ${s.live ? 'is-live' : ''}`} onClick={() => onPick(t)} aria-label={`${t.short}, ${s.status} ${s.score}`}>
-              <span className="v3-strip-sport">{s.sport}</span>
-              <span className="v3-strip-main">
-                {isSoccer(t) ? (
-                  <span className="v3-strip-crests">
-                    <img src={`${base}images/crest-brazil-v3.png?v=3`} alt="" />
-                    <img src={`${base}images/crest-argentina-v3.png?v=3`} alt="" />
-                  </span>
-                ) : null}
-                <span className="v3-strip-abbr">{s.abbr}</span>
-                <span className="v3-strip-score">{s.score}</span>
-              </span>
-              <span className="v3-strip-status">
-                {s.live && <span className="ott-live-dot" />}
-                {s.status}
-                {s.viewers && <span className="v3-strip-viewers"> · {s.viewers}</span>}
-              </span>
-              {s.odds && <span className="v3-strip-odds">{s.odds}</span>}
-            </button>
-          )
-        })}
+      <div className="v3-strip-marquee">
+        <div className="v3-strip-group">{SCORE_STRIP.map((s) => renderTile(s, 'a'))}</div>
+        <div className="v3-strip-group" aria-hidden="true">{SCORE_STRIP.map((s) => renderTile(s, 'b'))}</div>
       </div>
     </div>
   )
