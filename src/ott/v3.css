@@ -22,14 +22,17 @@
 .v3-strip-track::-webkit-scrollbar { display: none; }
 .v3-strip-tile {
   flex: 0 0 auto;
-  min-width: 168px;
+  width: max-content;
+  min-width: 196px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 2px;
-  padding: 7px 16px 8px;
-  border-right: 1px solid rgba(255, 255, 255, 0.07) !important;
+  padding: 8px 22px 9px;
+  box-sizing: border-box;
+  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
   text-align: left;
+  white-space: nowrap;
   transition: background 0.2s;
 }
 .v3-strip-tile:hover { background: rgba(255, 255, 255, 0.06); }
@@ -41,6 +44,7 @@
 .v3-strip-status { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: #aab2c0; white-space: nowrap; }
 .v3-strip-tile.is-live .v3-strip-status { color: #ff5a63; }
 .v3-strip-viewers { color: #8b93a3; font-weight: 500; }
+.v3-strip-odds { font-size: 10.5px; font-weight: 600; letter-spacing: 0.02em; color: #7dd3fc; font-variant-numeric: tabular-nums; white-space: nowrap; margin-top: 1px; }
 .v3-strip-crests { display: inline-flex; align-items: center; gap: 2px; }
 .v3-strip-crests img { height: 18px; width: auto; }
 
@@ -385,6 +389,7 @@
 .ott[data-theme="light"] .v3-strip-sport, .ott[data-theme="light"] .v3-strip-viewers { color: #64748b; }
 .ott[data-theme="light"] .v3-strip-status { color: #475569; }
 .ott[data-theme="light"] .v3-strip-tile.is-live .v3-strip-status { color: #dc2626; }
+.ott[data-theme="light"] .v3-strip-odds { color: #0369a1; }
 .ott[data-theme="light"] .v3-explainer { background: linear-gradient(90deg, rgba(59, 130, 246, 0.1), #ffffff); border-color: rgba(15, 23, 42, 0.1); }
 .ott[data-theme="light"] .v3-explainer p { color: #334155; }
 .ott[data-theme="light"] .v3-explainer strong { color: #0b1220; }

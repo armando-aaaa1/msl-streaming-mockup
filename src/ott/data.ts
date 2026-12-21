@@ -912,18 +912,18 @@ export interface ScoreTile {
   status: string
   score: string
   viewers?: string
-  live: boolean
+  odds?: string; live: boolean
 }
 
 export const SCORE_STRIP: ScoreTile[] = [
-  { id: 'jordan-lebron', abbr: 'MJ vs LBJ', sport: 'Basketball', status: 'LIVE Q4 2:14', score: '104 - 101', viewers: '1.4M', live: true },
-  { id: 'brazil-argentina', abbr: 'BRA vs ARG', sport: 'Soccer', status: "LIVE 78'", score: '2 - 2', viewers: '1.6M', live: true },
-  { id: 'ali-tyson', abbr: 'ALI vs TYS', sport: 'Boxing', status: 'LIVE RD 9', score: '1:42', viewers: '980K', live: true },
-  { id: 'senna-verstappen', abbr: 'SEN vs VER', sport: 'Formula 1', status: 'LIVE LAP 58/78', score: 'VER +0.4s', viewers: '760K', live: true },
-  { id: 'gretzky-mcdavid', abbr: 'GRETZKY vs MCDAVID', sport: 'Hockey', status: 'LIVE 3RD 6:10', score: '4 - 4', viewers: '610K', live: true },
-  { id: 'khabib-gsp', abbr: 'KHABIB vs GSP', sport: 'MMA', status: 'LIVE RD 3', score: '2:37', viewers: '540K', live: true },
-  { id: 'patriots-chiefs', abbr: 'BRADY vs MAHOMES', sport: 'Football', status: 'TONIGHT', score: '8:00 PM ET', live: false },
-  { id: 'ruth-ohtani', abbr: 'RUTH vs OHTANI', sport: 'Baseball', status: 'TOMORROW', score: '7:30 PM ET', live: false },
+  { id: 'jordan-lebron', abbr: 'MJ vs LBJ', sport: 'Basketball', status: 'LIVE Q4 2:14', score: '104 - 101', viewers: '1.4M', odds: 'MJ -2.5 · O/U 209.5', live: true },
+  { id: 'brazil-argentina', abbr: 'BRA vs ARG', sport: 'Soccer', status: "LIVE 78'", score: '2 - 2', viewers: '1.6M', odds: 'BRA -115 · O/U 4.5', live: true },
+  { id: 'ali-tyson', abbr: 'ALI vs TYS', sport: 'Boxing', status: 'LIVE RD 9', score: '1:42', viewers: '980K', odds: 'ALI -135 · O/U 9.5', live: true },
+  { id: 'senna-verstappen', abbr: 'SEN vs VER', sport: 'Formula 1', status: 'LIVE LAP 58/78', score: 'VER +0.4s', viewers: '760K', odds: 'SEN -120 · VER +105', live: true },
+  { id: 'gretzky-mcdavid', abbr: 'GRE vs MCD', sport: 'Hockey', status: 'LIVE 3RD 6:10', score: '4 - 4', viewers: '610K', odds: 'GRE -110 · O/U 8.5', live: true },
+  { id: 'khabib-gsp', abbr: 'KHA vs GSP', sport: 'MMA', status: 'LIVE RD 3', score: '2:37', viewers: '540K', odds: 'KHA -145 · O/U 4.5', live: true },
+  { id: 'patriots-chiefs', abbr: 'BRADY vs MAHOMES', sport: 'Football', status: 'TONIGHT', score: '8:00 PM ET', odds: 'NE -1.5 · O/U 54.5', live: false },
+  { id: 'ruth-ohtani', abbr: 'RUTH vs OHTANI', sport: 'Baseball', status: 'TOMORROW', score: '7:30 PM ET', odds: 'OHT -125 · O/U 8.5', live: false },
 ]
 
 export interface SportGroup { label: string; ids: string[] }

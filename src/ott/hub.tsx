@@ -113,6 +113,7 @@ export function ScoreStrip({ onPick }: { onPick: (t: Title) => void }) {
                 {s.status}
                 {s.viewers && <span className="v3-strip-viewers"> · {s.viewers}</span>}
               </span>
+              {s.odds && <span className="v3-strip-odds">{s.odds}</span>}
             </button>
           )
         })}
