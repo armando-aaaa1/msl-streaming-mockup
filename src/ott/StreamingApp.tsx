@@ -43,7 +43,6 @@ import {
 import {
   Art,
   BrowseView,
-  Explainer,
   FanBadge,
   FanPoll,
   IconRail,
@@ -1381,7 +1380,6 @@ export function StreamingApp() {
             onMultiview={(t) => openMultiview(MULTIVIEWS.find((m) => m.ids.includes(t.id)) ?? MULTIVIEWS[0])}
           />
           <div className="ott-home-body v3-home-body">
-            <Explainer />
             <IconRail
               onPick={(b) => {
                 if (b.filter === 'replays') return go('schedule')
