@@ -551,3 +551,57 @@
   .v3-strip { margin-top: 60px !important; }
   .ott .v3-strip-tile { min-width: 220px; padding: 10px 24px 11px !important; }
 }
+
+/* ===== Mobile polish (<= 768px): two-row header clearance, hero spacing, nav fit, soccer crests ===== */
+@media (max-width: 768px) {
+  /* second nav row sits directly under the 72px logo row (was top: 60px, overlapping it) */
+  .ott-mobile-tabs {
+    top: 72px;
+    justify-content: flex-start;
+    gap: 2px;
+    padding: 6px 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .ott-mobile-tabs::-webkit-scrollbar { display: none; }
+  /* tighter links so all 5 fit on 390px phones */
+  .ott-mobile-tabs .ott-nav-link { flex: 0 0 auto; font-size: 12.5px; padding: 6px 5px !important; gap: 4px; }
+
+  /* score strip starts below the full two-row header (72px + 44px) */
+  .v3-strip { margin-top: 117px !important; }
+
+  /* hero copy: single full-width column (drops the empty 2nd grid column + 32px gap),
+     no 64px top pad, so the headline no longer runs up under the score strip */
+  .ott-hero .ott-hero-content {
+    left: 20px;
+    right: 20px;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 0;
+    padding-top: 0 !important;
+  }
+  /* thumbnail strip spans the hero width instead of overflowing to 670px */
+  .ott-hero-cta .ott-hero-switcher {
+    flex: 0 0 100%;
+    width: 100%;
+    max-width: 100%;
+    margin-top: 6px;
+  }
+  .ott-hero-cta .ott-hero-switcher .ott-hero-thumb { flex: 1 1 0; min-width: 0; width: auto; }
+
+  /* soccer hero: smaller crests in the empty band at the top right, clear of the copy */
+  .ott-hero-slide .v3-soccer .v3-soccer-crest { height: 13%; top: 8.5%; }
+  .ott-hero-slide .v3-soccer .v3-soccer-crest-bra { left: 56%; }
+  .ott-hero-slide .v3-soccer .v3-soccer-vs { left: 73%; top: 8.5%; font-size: 18px; }
+  .ott-hero-slide .v3-soccer .v3-soccer-crest-arg { left: 89%; }
+}
+@media (min-width: 421px) and (max-width: 768px) {
+  .ott-hero-slide .v3-soccer .v3-soccer-crest { height: 17%; top: 15%; }
+  .ott-hero-slide .v3-soccer .v3-soccer-vs { top: 15%; font-size: 24px; }
+}
+@media (max-width: 380px) {
+  .ott-mobile-tabs { gap: 0; padding-left: 4px; padding-right: 4px; }
+  .ott-mobile-tabs .ott-nav-link { font-size: 12px; padding: 6px 4px !important; gap: 4px; }
+  .ott-hero-slide .v3-soccer .v3-soccer-crest { height: 52px; top: 34px; }
+  .ott-hero-slide .v3-soccer .v3-soccer-vs { top: 34px; font-size: 16px; }
+}
