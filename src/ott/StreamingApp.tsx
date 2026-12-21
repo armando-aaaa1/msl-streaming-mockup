@@ -15,6 +15,8 @@ import {
   VolumeX,
   X,
   Maximize,
+  Moon,
+  Sun,
   Settings,
   Subtitles,
   Cast,
@@ -48,6 +50,31 @@ const VIEWS: { id: View; label: string }[] = [
 ]
 
 const LIST_KEY = 'msl-my-list'
+const THEME_KEY = 'msl-theme'
+
+type Theme = 'dark' | 'light'
+
+function loadTheme(): Theme {
+  try {
+    return localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark'
+  } catch {
+    return 'dark'
+  }
+}
+
+/* Official MSL. wordmark. 'auto' swaps navy (light mode) / white (dark mode) via CSS. */
+function MslLogo({ variant = 'auto', className = '' }: { variant?: 'auto' | 'white'; className?: string }) {
+  const base = import.meta.env.BASE_URL
+  if (variant === 'white') {
+    return <img className={`ott-msl-logo ${className}`} src={`${base}images/msl-logo-light.png`} alt="MSL." draggable={false} />
+  }
+  return (
+    <span className={`ott-msl-logo-swap ${className}`}>
+      <img className="ott-msl-logo ott-msl-logo-white" src={`${base}images/msl-logo-light.png`} alt="MSL." draggable={false} />
+      <img className="ott-msl-logo ott-msl-logo-navy" src={`${base}images/msl-logo-dark.png`} alt="" aria-hidden draggable={false} />
+    </span>
+  )
+}
 
 function loadList(): string[] {
   try {
@@ -310,7 +337,7 @@ function Hero({
 
       <div className="ott-hero-content" key={t.id}>
         <div className="ott-hero-kicker">
-          <span className="ott-hero-brand">MSL</span>
+          <MslLogo variant="white" className="ott-hero-brand-logo" />
           <span className="ott-hero-kicker-text">{t.badge === 'LIVE' ? 'LIVE EVENT' : 'FEATURED'}</span>
         </div>
         <h1 className="ott-hero-title">{t.title}</h1>
@@ -407,7 +434,7 @@ function DetailModal({
             <div className="ott-modal-hero-fade" />
             <div className="ott-modal-hero-content">
               <div className="ott-hero-kicker">
-                <span className="ott-hero-brand">MSL</span>
+                <MslLogo variant="white" className="ott-hero-brand-logo" />
                 <span className="ott-hero-kicker-text">
                   {t.kind === 'original' ? 'ORIGINAL' : t.badge === 'LIVE' ? 'LIVE EVENT' : t.sport.toUpperCase()}
                 </span>
@@ -594,7 +621,7 @@ function Player({ t, onClose }: { t: Title; onClose: () => void }) {
           {live && t.viewers && <span className="ott-scorebug-big-viewers">{t.viewers}</span>}
         </div>
         <div className="ott-player-top-right">
-          <span className="ott-player-brand">MSL</span>
+          <MslLogo variant="white" className="ott-player-brand-logo" />
           <button className="ott-close ott-close-player" onClick={onClose} aria-label="Close player">
             <X size={24} />
           </button>
@@ -855,6 +882,16 @@ export function StreamingApp() {
   const [bellOpen, setBellOpen] = useState(false)
   const [profileOpen, setProfileOpen] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
+  const [theme, setTheme] = useState<Theme>(loadTheme)
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-ott-theme', theme)
+    try {
+      localStorage.setItem(THEME_KEY, theme)
+    } catch {
+      /* ignore */
+    }
+  }, [theme])
 
   useEffect(() => {
     try {
@@ -940,11 +977,11 @@ export function StreamingApp() {
   const listItems = list.map(byId)
 
   return (
-    <div className="ott">
+    <div className="ott" data-theme={theme}>
       <nav className={`ott-nav ${scrolled || view !== 'home' ? 'is-scrolled' : ''}`} aria-label="Main">
         <div className="ott-nav-left">
           <button className="ott-logo" onClick={() => go('home')} aria-label="Matrix Sports League home">
-            <span className="ott-logo-mark">MSL</span>
+            <MslLogo className="ott-nav-logo" />
             <span className="ott-logo-full">Matrix Sports League</span>
           </button>
           <div className="ott-nav-links">
@@ -963,6 +1000,15 @@ export function StreamingApp() {
           </div>
         </div>
         <div className="ott-nav-right">
+          <button
+            className="ott-nav-icon ott-theme-toggle"
+            onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+            aria-pressed={theme === 'light'}
+          >
+            {theme === 'dark' ? <Sun size={21} /> : <Moon size={21} />}
+          </button>
           <button
             className={`ott-nav-icon ${searchOpen ? 'is-active' : ''}`}
             onClick={() => {
@@ -1177,7 +1223,7 @@ export function StreamingApp() {
             <div className="ott-orig-hero-fade" />
             <div className="ott-orig-hero-content">
               <div className="ott-hero-kicker">
-                <span className="ott-hero-brand">MSL</span>
+                <MslLogo variant="white" className="ott-hero-brand-logo" />
                 <span className="ott-hero-kicker-text">ORIGINAL SERIES</span>
               </div>
               <h1 className="ott-hero-title">Where Legends Are Reborn</h1>
@@ -1222,7 +1268,7 @@ export function StreamingApp() {
 
       <footer className="ott-footer">
         <div className="ott-footer-brand">
-          <span className="ott-logo-mark">MSL</span>
+          <MslLogo className="ott-footer-logo" />
           <span>Matrix Sports League</span>
         </div>
         <div className="ott-footer-tag">Where Legends Are Reborn.</div>
