@@ -165,7 +165,7 @@ const EMOJI: Record<string, string> = {
 export function SportIcon({ item, active, onClick }: { item: BrowseIcon; active?: boolean; onClick: () => void }) {
   return (
     <button className={`v3-icon ${active ? 'is-active' : ''}`} onClick={onClick} aria-pressed={active} aria-label={`Browse ${item.label}`}>
-      <span className="v3-icon-circle" style={{ background: `radial-gradient(circle at 30% 25%, ${item.colors[0]}, ${item.colors[1]})` }}>
+      <span className="v3-icon-circle">
         {ICON_MAP[item.icon] ?? <span className="v3-icon-emoji">{EMOJI[item.icon]}</span>}
       </span>
       <span className="v3-icon-label">{item.label}</span>

@@ -36,7 +36,6 @@ import {
   img,
   type Title,
   FAN_VOTED,
-  LIVE_GROUPS,
   MULTIVIEWS,
   type Multiview,
 } from './data'
@@ -1392,18 +1391,19 @@ export function StreamingApp() {
                 go('browse')
               }}
             />
-            {LIVE_GROUPS.map((g) => (
-              <Rail key={g.label} title={g.label} subtitle={`${g.ids.length} On Now`}>
-                <button className="v3-lead-tile" onClick={() => go('schedule')} aria-label={`${g.label}, ${g.ids.length} on now`}>
-                  <span className="v3-lead-sport">{g.label}</span>
-                  <span className="v3-lead-count">
-                    <span className="ott-live-dot" /> {g.ids.length} On Now
-                  </span>
-                  <span className="v3-lead-cta">See schedule</span>
-                </button>
-                {g.ids.map((id) => card(byId(id), { variant: 'live' }))}
-              </Rail>
-            ))}
+            <section className="v3-home-gallery" aria-label="All Sports Gallery">
+              <div className="ott-rail-head">
+                <h2 className="ott-rail-title">All Sports · Live &amp; Upcoming</h2>
+                <span className="ott-rail-sub">
+                  {MATCHUPS.filter((m) => m.id !== 'bulls-warriors' && m.badge === 'LIVE').length} Live Now
+                </span>
+              </div>
+              <div className="v3-grid">
+                {MATCHUPS.filter((m) => m.id !== 'bulls-warriors').map((t) =>
+                  card(t, { variant: t.badge === 'LIVE' ? 'live' : 'schedule' })
+                )}
+              </div>
+            </section>
             <Rail title="Multiviews" subtitle="Watch up to 4 games at once" id="multiviews">
               {MULTIVIEWS.map((mv) => (
                 <MultiviewCard key={mv.id} mv={mv} onOpen={openMultiview} />
