@@ -333,7 +333,7 @@ function Hero({
 
   useEffect(() => {
     if (paused) return
-    const h = window.setInterval(() => setIdx((i) => (i + 1) % slides.length), 8000)
+    const h = window.setInterval(() => setIdx((i) => (i + 1) % slides.length), 3500)
     return () => window.clearInterval(h)
   }, [paused, slides.length, idx])
 
