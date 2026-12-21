@@ -1399,9 +1399,9 @@ export function StreamingApp() {
                 </span>
               </div>
               <div className="v3-grid">
-                {MATCHUPS.filter((m) => m.id !== 'bulls-warriors').map((t) =>
-                  card(t, { variant: t.badge === 'LIVE' ? 'live' : 'schedule' })
-                )}
+                {(['jordan-lebron', 'ali-tyson', 'senna-verstappen', 'brazil-argentina', 'patriots-chiefs', 'gretzky-mcdavid', 'khabib-gsp', 'ruth-ohtani'] as const)
+                  .map((id) => byId(id))
+                  .map((t) => card(t, { variant: t.badge === 'LIVE' ? 'live' : 'schedule' }))}
               </div>
             </section>
             <Rail title="Multiviews" subtitle="Watch up to 4 games at once" id="multiviews">
