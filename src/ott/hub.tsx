@@ -67,10 +67,35 @@ export function SoccerArt({ compact = false, badges = true }: { compact?: boolea
 }
 
 export const isSoccer = (t: Title) => t.id === 'brazil-argentina' && t.kind === 'matchup'
+export const isCfb = (t: Title) => t.id === 'miami-lsu' && t.kind === 'matchup'
 
-/** Image (or crest card) for a title. hero=true uses the wide hero composite for Jordan vs. LeBron. */
+export function CfbArt({ compact = false, badges = true }: { compact?: boolean; badges?: boolean }) {
+  const base = import.meta.env.BASE_URL
+  return (
+    <div className={`v3-soccer v3-cfb ${compact ? 'is-compact' : ''}`} role="img" aria-label="'01 Miami vs. '19 LSU">
+      <div className="v3-cfb-mia" />
+      <div className="v3-cfb-lsu" />
+      <div className="v3-soccer-seam" />
+      <img className="v3-soccer-crest v3-soccer-crest-bra" src={`${base}images/logo-miami-v4.png?v=4`} alt="Miami Hurricanes logo" draggable={false} />
+      <img className="v3-soccer-crest v3-soccer-crest-arg" src={`${base}images/logo-lsu-v4.png?v=4`} alt="LSU Tigers logo" draggable={false} />
+      <span className="v3-soccer-vs">VS</span>
+      {badges && !compact && (
+        <>
+          <span className="v3-soccer-live">
+            <span className="ott-live-dot" />
+            LIVE
+          </span>
+          <span className="v3-soccer-score">Q3 4:18 · MIA 28 - LSU 24</span>
+        </>
+      )}
+    </div>
+  )
+}
+
+/** Image (or crest/logo card) for a title. hero=true uses the wide hero composite for Jordan vs. LeBron. */
 export function Art({ t, hero = false, className = '', compact = false }: { t: Title; hero?: boolean; className?: string; compact?: boolean }) {
   if (isSoccer(t)) return <SoccerArt compact={compact} badges={!compact} />
+  if (isCfb(t)) return <CfbArt compact={compact} badges={!compact} />
   const file = hero && t.id === 'jordan-lebron' ? IMG.jordanLebron : t.image
   return <img className={className} src={img(file)} alt={t.title} loading={hero ? undefined : 'lazy'} draggable={false} />
 }
@@ -149,24 +174,34 @@ const ICON_MAP: Record<string, React.ReactNode> = {
   grid: <LayoutGrid size={26} />,
 }
 
-const EMOJI: Record<string, string> = {
-  basketball: '🏀',
-  soccer: '⚽',
-  boxing: '🥊',
-  f1: '🏎',
-  mma: '🥋',
-  football: '🏈',
-  baseball: '⚾',
-  hockey: '🏒',
-  tennis: '🎾',
-  track: '🏃',
+const Svg = ({ children }: { children: React.ReactNode }) => (
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    {children}
+  </svg>
+)
+
+const SPORT_SVG: Record<string, React.ReactNode> = {
+  basketball: <Svg><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3v18M5.6 5.6c3.2 2.4 3.2 10.4 0 12.8M18.4 5.6c-3.2 2.4-3.2 10.4 0 12.8" /></Svg>,
+  soccer: <Svg><circle cx="12" cy="12" r="9" /><polygon points="12 7.5 16 10.5 14.5 15 9.5 15 8 10.5" /><path d="M12 3v4.5M16 10.5l4.2-1.2M14.5 15l2.8 4M9.5 15l-2.8 4M8 10.5L3.8 9.3" /></Svg>,
+  boxing: <Svg><path d="M18 11V7a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v5a5 5 0 0 0 5 5h4a4 4 0 0 0 4-4v-2z" /><path d="M5 10h3a2 2 0 0 1 0 4H5M8 17v4h8v-4" /></Svg>,
+  f1: <Svg><path d="M3 14h18l-2-4h-5l-2-3H7l-1 3H3v4z" /><circle cx="7.5" cy="16" r="2.2" /><circle cx="16.5" cy="16" r="2.2" /><path d="M18 10h3M3 10h2" /></Svg>,
+  mma: <Svg><polygon points="8 3 16 3 21 8 21 16 16 21 8 21 3 16 3 8" /><path d="M9 9l6 6M15 9l-6 6" /></Svg>,
+  football: <Svg><ellipse cx="12" cy="12" rx="9" ry="5.5" transform="rotate(-35 12 12)" /><path d="M9.5 9.5l5 5M11 8.5l-1.5 1.5M13 10.5l-1.5 1.5M15 12.5l-1.5 1.5" /></Svg>,
+  cfb: <Svg><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z" /><path d="M9 12h6M12 9v6" /></Svg>,
+  baseball: <Svg><circle cx="12" cy="12" r="9" /><path d="M6.5 5.5c2.2 2.5 2.2 10.5 0 13M17.5 5.5c-2.2 2.5-2.2 10.5 0 13" /></Svg>,
+  hockey: <Svg><path d="M5 4l8 15a2 2 0 0 0 1.8 1H20v-3h-4.5L9 4M19 4l-4 7" /><ellipse cx="7" cy="19" rx="3" ry="1.2" /></Svg>,
+  cricket: <Svg><path d="M15 4l5 5-9 9-5-5 9-9z" /><path d="M6 18l-3 3" /><circle cx="18" cy="18" r="2.2" /></Svg>,
+  golf: <Svg><path d="M8 3v16M8 4l9 3.5L8 11" /><ellipse cx="12" cy="19.5" rx="7" ry="1.8" /></Svg>,
+  swimming: <Svg><circle cx="16.5" cy="7.5" r="2" /><path d="M4 13l5-3 4 2 4-2M3 17.5c1.5-1 3-1 4.5 0s3 1 4.5 0 3-1 4.5 0 3 1 4.5 0M3 20.5c1.5-1 3-1 4.5 0s3 1 4.5 0 3-1 4.5 0 3 1 4.5 0" /></Svg>,
+  tennis: <Svg><circle cx="12" cy="12" r="9" /><path d="M5 8.5c3.5 1 6 4 6.5 11.5M19 15.5c-3.5-1-6-4-6.5-11.5" /></Svg>,
+  track: <Svg><circle cx="14.5" cy="5.5" r="2" /><path d="M7 11l4-2 3 2 3-1.5M11 13l-3 6M13.5 13l2.5 3.5 3 .5M6 20h12" /></Svg>,
 }
 
 export function SportIcon({ item, active, onClick }: { item: BrowseIcon; active?: boolean; onClick: () => void }) {
   return (
     <button className={`v3-icon ${active ? 'is-active' : ''}`} onClick={onClick} aria-pressed={active} aria-label={`Browse ${item.label}`}>
       <span className="v3-icon-circle">
-        {ICON_MAP[item.icon] ?? <span className="v3-icon-emoji">{EMOJI[item.icon]}</span>}
+        {ICON_MAP[item.icon] ?? SPORT_SVG[item.icon]}
       </span>
       <span className="v3-icon-label">{item.label}</span>
     </button>
@@ -198,7 +233,7 @@ export function filterFor(filter: string): { title: string; items: Title[]; orig
     case 'originals':
       return { title: 'MSL Originals', items: ORIGINALS, originals: true }
     case 'teams':
-      return { title: 'All-Time Teams', items: m.filter((t) => ['brazil-argentina', 'bulls-warriors', 'patriots-chiefs'].includes(t.id)), originals: false }
+      return { title: 'All-Time Teams', items: m.filter((t) => ['brazil-argentina', 'miami-lsu', 'bulls-warriors', 'patriots-chiefs'].includes(t.id)), originals: false }
     case 'replays':
       return { title: 'Replays', items: REPLAYS.map((r) => byId(r.id)), originals: false }
     case 'all':

@@ -43,7 +43,6 @@ import {
   Art,
   BrowseView,
   FanBadge,
-  FanPoll,
   IconRail,
   MultiviewCard,
   ScheduleView,
@@ -234,7 +233,7 @@ function Card({ t, inList, onOpen, onPlay, onToggleList, progress, progressLabel
           </div>
           {FAN_VOTED[t.id] && !isSoccer(t) && (
             <div className="v3-card-fan">
-              <FanBadge id={t.id} />
+              <FanBadge id={t.id} small />
             </div>
           )}
           {variant === 'live' && t.scorebug && (
@@ -370,7 +369,7 @@ function Hero({
             <span className="ott-dot-sep">·</span>
             {t.specs.find((x) => x.label === 'Era')?.value ?? t.year}
           </span>
-          {FAN_VOTED[t.id] && <FanBadge id={t.id} />}
+          {FAN_VOTED[t.id] && <FanBadge id={t.id} small />}
         </div>
         {t.badge === 'LIVE' && t.scorebug && (
           <div className="v3-hero-ticker">
@@ -1399,7 +1398,7 @@ export function StreamingApp() {
                 </span>
               </div>
               <div className="v3-grid">
-                {(['jordan-lebron', 'ali-tyson', 'senna-verstappen', 'brazil-argentina', 'patriots-chiefs', 'gretzky-mcdavid', 'khabib-gsp', 'ruth-ohtani'] as const)
+                {(['jordan-lebron', 'ali-tyson', 'senna-verstappen', 'brazil-argentina', 'patriots-chiefs', 'phelps-shark', 'tendulkar-warne', 'miami-lsu', 'tiger-nicklaus', 'ruth-ohtani', 'gretzky-mcdavid', 'khabib-gsp'] as const)
                   .map((id) => byId(id))
                   .map((t) => card(t, { variant: t.badge === 'LIVE' ? 'live' : 'schedule' }))}
               </div>
@@ -1409,7 +1408,6 @@ export function StreamingApp() {
                 <MultiviewCard key={mv.id} mv={mv} onOpen={openMultiview} />
               ))}
             </Rail>
-            <FanPoll />
             <Rail title="Continue Watching" subtitle="for Armando">
               {CONTINUE.map((c) => card(byId(c.id), { progress: c.progress, progressLabel: c.label }))}
             </Rail>

@@ -2,15 +2,11 @@
 
 /* Top live score strip */
 .v3-strip {
-  position: fixed;
-  top: 68px;
-  left: 0;
-  right: 0;
-  z-index: 49;
-  background: rgba(12, 15, 22, 0.94);
+  position: relative;
+  margin-top: 72px;
+  z-index: 10;
+  background: #0c0f16;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
 }
 .v3-strip-track {
   display: flex;
@@ -22,13 +18,13 @@
 .v3-strip-track::-webkit-scrollbar { display: none; }
 .v3-strip-tile {
   flex: 0 0 auto;
-  width: max-content;
-  min-width: 196px;
+  width: auto !important;
+  min-width: max-content;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 2px;
-  padding: 8px 22px 9px;
+  gap: 3px;
+  padding: 12px 26px 13px;
   box-sizing: border-box;
   border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
   text-align: left;
@@ -430,7 +426,7 @@
   .v3-sched-sport, .v3-sched-header span:nth-child(3) { display: none; }
 }
 @media (max-width: 720px) {
-  .v3-strip { top: 60px; }
+  .v3-strip { margin-top: 60px; }
   .v3-strip-track { padding: 0 8px; }
   .v3-explainer, .v3-poll { margin-left: 20px; margin-right: 20px; }
   .v3-iconrail .ott-rail-head, .v3-iconrail-track { padding-left: 20px; padding-right: 20px; }
@@ -486,7 +482,7 @@
 @media (max-width: 520px) { .v3-home-gallery .v3-grid { grid-template-columns: 1fr; } }
 
 /* Hero top breathing room under nav + taller odds score strip */
-.ott-hero-content { padding-top: 156px !important; }
+.ott-hero-content { padding-top: 64px !important; }
 
 /* Light mode MSL theme icon circles */
 .ott[data-theme="light"] .v3-icon-circle {
@@ -499,4 +495,20 @@
   background: radial-gradient(circle at 30% 25%, #1d4ed8 0%, #0b1b3f 100%);
   color: #fff;
   box-shadow: inset 0 0 0 2px #60a5fa, 0 6px 16px rgba(29, 78, 216, 0.28);
+}
+
+/* Header breathing room */
+.ott-nav { height: 72px !important; }
+.ott[data-theme="light"] .v3-strip { background: #ffffff; }
+
+/* All-Time College Football split-color logo card ('01 Miami vs '19 LSU) */
+.v3-cfb-mia {
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, #f47321 0%, #c84b0f 45%, #005030 100%);
+  clip-path: polygon(0 0, 58% 0, 42% 100%, 0 100%);
+}
+.v3-cfb-lsu {
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, #fdd023 0%, #7d48b8 48%, #461d7c 100%);
+  clip-path: polygon(58% 0, 100% 0, 100% 100%, 42% 100%);
 }
