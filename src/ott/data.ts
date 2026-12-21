@@ -1,18 +1,19 @@
 // Matrix Sports League - consumer streaming TV platform catalog.
 // Every image is one of the 9 photoreal JPEGs in public/images.
 
-export const img = (file: string) => `${import.meta.env.BASE_URL}images/${file}`
+export const img = (file: string) => `${import.meta.env.BASE_URL}images/${file}?v=3`
 
 export const IMG = {
-  jordanLebron: 'hero-jordan-vs-lebron.jpg',
-  bullsWarriors: 'basketball-96bulls-vs-17warriors.jpg',
-  aliTyson: 'boxing-ali-vs-tyson.jpg',
-  khabibGsp: 'mma-khabib-vs-gsp.jpg',
+  jordanLebron: 'hero-jordan-vs-lebron-v3.jpg',
+  jordanLebronCard: 'card-jordan-vs-lebron-v3.jpg',
+  bullsWarriors: 'basketball-96bulls-vs-17warriors-v3.jpg',
+  aliTyson: 'boxing-ali-vs-tyson-v3.jpg',
+  khabibGsp: 'mma-khabib-vs-gsp-v3.jpg',
   brazilArgentina: 'soccer-brazil70-vs-argentina22.jpg',
-  patriotsChiefs: 'football-07patriots-vs-20chiefs.jpg',
-  sennaVerstappen: 'f1-senna-vs-verstappen.jpg',
-  gretzkyMcdavid: 'hockey-gretzky-vs-mcdavid.jpg',
-  ruthOhtani: 'baseball-ruth-vs-ohtani.jpg',
+  patriotsChiefs: 'football-brady-vs-mahomes-v3.jpg',
+  sennaVerstappen: 'f1-senna-vs-verstappen-v3.jpg',
+  gretzkyMcdavid: 'hockey-gretzky-vs-mcdavid-v3.jpg',
+  ruthOhtani: 'baseball-ruth-vs-ohtani-v3.jpg',
 } as const
 
 export const SPORTS = [
@@ -67,24 +68,24 @@ export const TITLES: Title[] = [
   {
     id: 'jordan-lebron',
     kind: 'matchup',
-    title: 'Jordan vs. LeBron: Game 7',
+    title: 'Jordan vs. LeBron',
     short: 'Jordan vs. LeBron',
     sport: 'Basketball',
-    image: IMG.jordanLebron,
+    image: IMG.jordanLebronCard,
     badge: 'LIVE',
     meta: ['LIVE NOW', '4K HDR', 'Dolby Atmos', '1.4M watching'],
-    description: 'The series is tied 3-3. Jordan and LeBron meet for one final game to settle who is the greatest.',
+    description: 'Matrix Sports League live event: Michael Jordan and the 1996 Bulls take on LeBron James and the 2013 Heat. A matchup that could never have happened, live now.',
     longDescription:
-      "Six games, three wins each. In Game 7, Michael Jordan and the 1996 Bulls face LeBron James and the 2016 Cavaliers on a neutral floor inside the Matrix. Every possession is replayed from four angles, with live win probability and a coach's film room you can switch to at any time.",
+      "Michael Jordan and the 1996 Bulls face LeBron James and the 2013 Heat on a neutral floor inside the Matrix. Every possession is replayed from four angles, with live win probability and a coach's film room you can switch to at any time.",
     viewers: '1.4M watching',
     scorebug: 'Q4 2:14  ·  JORDAN 104 - LEBRON 101',
     rating: 'TV-PG',
-    year: '1996 vs 2016',
+    year: '1996 vs 2013',
     duration: 'Live',
     specs: [
       { label: 'Venue', value: 'MSL Arena, neutral floor' },
-      { label: 'Era', value: "Jordan '96 Bulls vs. LeBron '16 Cavs" },
-      { label: 'Format', value: 'Best of 7, Game 7' },
+      { label: 'Era', value: "Jordan '96 Bulls vs. LeBron '13 Heat" },
+      { label: 'Format', value: 'Single live event' },
       { label: 'Broadcast crew', value: crew('Marv Albert', 'Reggie Miller') },
     ],
     chapters: [
@@ -96,7 +97,7 @@ export const TITLES: Title[] = [
       { title: 'Game 6: Series tied at three', meta: 'Cavs win 109-103', duration: '2h 20m' },
       { title: 'Game 7: Live now', meta: 'Q4 2:14, Jordan 104 - LeBron 101', duration: 'Live' },
     ],
-    tags: ['Basketball', 'NBA Legends', 'Game 7', 'Live'],
+    tags: ['Basketball', 'NBA Legends', 'Live'],
   },
   {
     id: 'ali-tyson',
@@ -224,8 +225,8 @@ export const TITLES: Title[] = [
   {
     id: 'brazil-argentina',
     kind: 'matchup',
-    title: "'70 Brazil vs. '22 Argentina",
-    short: "'70 Brazil vs. '22 Argentina",
+    title: 'All-Time Brazil vs. All-Time Argentina',
+    short: 'All-Time Brazil vs. All-Time Argentina',
     sport: 'Soccer',
     image: IMG.brazilArgentina,
     badge: 'LIVE',
@@ -234,7 +235,7 @@ export const TITLES: Title[] = [
     longDescription:
       'The team many call the greatest ever against the side that won Qatar 2022. Pelé, Jairzinho and Carlos Alberto face Messi, Di María and Álvarez over 90 minutes plus extra time if needed.',
     viewers: '1.6M watching',
-    scorebug: "78'  ·  BRAZIL '70 2 - ARGENTINA '22 2",
+    scorebug: "78'  ·  BRA 2 - ARG 2",
     rating: 'TV-PG',
     year: '1970 vs 2022',
     duration: 'Live',
@@ -254,22 +255,22 @@ export const TITLES: Title[] = [
   {
     id: 'patriots-chiefs',
     kind: 'matchup',
-    title: "'07 Patriots vs. '20 Chiefs",
-    short: "'07 Patriots vs. '20 Chiefs",
+    title: 'Prime Brady vs. Prime Mahomes',
+    short: 'Prime Brady vs. Prime Mahomes',
     sport: 'Football',
     image: IMG.patriotsChiefs,
     badge: 'TONIGHT',
     when: 'TONIGHT 8:00 PM ET',
     meta: ['TONIGHT 8:00 PM ET', '4K HDR', 'Dolby Atmos'],
-    description: 'The unbeaten 2007 Patriots take on the 2020 Super Bowl champion Chiefs.',
+    description: 'Prime Tom Brady and the 2007 Patriots take on prime Patrick Mahomes and the 2022 Chiefs. The NFL\'s biggest debate, live in the Matrix.',
     longDescription:
-      'Brady, Moss and the record-breaking 2007 Patriots offense against Mahomes, Kelce and the 2020 Chiefs. Kickoff tonight at 8:00 PM ET with the all-22 film room angle.',
+      'Prime Brady, Moss and the record-breaking 2007 Patriots offense against prime Mahomes, Kelce and the 2022 Chiefs. Kickoff tonight at 8:00 PM ET with the all-22 film room angle.',
     rating: 'TV-PG',
-    year: '2007 vs 2020',
+    year: '2007 vs 2022',
     duration: '3h 10m',
     specs: [
-      { label: 'Venue', value: 'Gillette Stadium, night game' },
-      { label: 'Era', value: "2007 Patriots vs. 2020 Chiefs" },
+      { label: 'Venue', value: 'NFL stadium, day game' },
+      { label: 'Era', value: "Prime Brady · '07 Patriots vs. Prime Mahomes · '22 Chiefs" },
       { label: 'Format', value: 'Single game, Super Bowl rules' },
       { label: 'Broadcast crew', value: crew('Al Michaels', 'Kirk Herbstreit') },
     ],
@@ -277,7 +278,7 @@ export const TITLES: Title[] = [
       { title: 'Pregame: Brady vs. Mahomes', meta: 'Starts 7:30 PM ET', duration: '30m' },
       { title: 'Kickoff', meta: 'Tonight 8:00 PM ET', duration: '3h 10m' },
     ],
-    tags: ['Football', 'NFL Legends', 'Tonight'],
+    tags: ['Football', 'NFL Legends', 'Brady vs. Mahomes', 'Tonight'],
   },
   {
     id: 'gretzky-mcdavid',
@@ -615,7 +616,7 @@ const LIVE_ORDER = [
 ]
 export const LIVE = LIVE_ORDER.map(byId)
 
-export const HERO_IDS = ['jordan-lebron', 'bulls-warriors', 'brazil-argentina', 'ali-tyson']
+export const HERO_IDS = ['jordan-lebron', 'brazil-argentina', 'ali-tyson', 'senna-verstappen', 'patriots-chiefs']
 
 export interface ContinueItem {
   id: string
@@ -710,8 +711,8 @@ const share = (a: number, b: number) => Math.round((a / (a + b)) * 100)
 
 export const GAME_HUBS: Record<string, GameHub> = {
   'jordan-lebron': {
-    a: { name: 'Jordan', sub: "'96 Bulls · 3-3 series", score: '104' },
-    b: { name: 'LeBron', sub: "'16 Cavaliers · 3-3 series", score: '101' },
+    a: { name: 'Jordan', sub: "'96 Bulls", score: '104' },
+    b: { name: 'LeBron', sub: "'13 Heat", score: '101' },
     clock: '2:14',
     period: '4th Quarter',
     statsTitle: 'Team Stats',
@@ -757,8 +758,8 @@ export const GAME_HUBS: Record<string, GameHub> = {
     feeds: ['Main Broadcast · 4K HDR', 'Courtside Cam', 'Iso Cam', "Coach's Film Room"],
   },
   'brazil-argentina': {
-    a: { name: "Brazil '70", sub: 'World Cup of Eras final', score: '2' },
-    b: { name: "Argentina '22", sub: 'World Cup of Eras final', score: '2' },
+    a: { name: 'All-Time Brazil', sub: 'Fan-voted matchup', score: '2' },
+    b: { name: 'All-Time Argentina', sub: 'Fan-voted matchup', score: '2' },
     clock: "78'",
     period: 'Second Half',
     statsTitle: 'Match Stats',
@@ -862,7 +863,7 @@ export const GAME_HUBS: Record<string, GameHub> = {
   },
   'patriots-chiefs': {
     a: { name: "'07 Patriots", sub: 'Undefeated regular season' },
-    b: { name: "'20 Chiefs", sub: 'Super Bowl LIV champions' },
+    b: { name: "'22 Chiefs", sub: 'Super Bowl LIV champions' },
     clock: '8:00 PM ET',
     period: 'Tonight',
     statsTitle: 'Season Stats',
@@ -895,3 +896,100 @@ export const GAME_HUBS: Record<string, GameHub> = {
     feeds: ['Main Broadcast · 4K HDR', 'Dugout Cam', 'Pitch Tracker Cam', "Coach's Film Room"],
   },
 }
+
+/* ---------------- v3 sports hub data ---------------- */
+
+export const FAN_VOTED: Record<string, string> = {
+  'brazil-argentina': 'Fan-Voted · 412K votes',
+  'patriots-chiefs': 'Fan-Voted · 341K votes',
+  'senna-verstappen': 'Fan-Voted · 288K votes',
+}
+
+export interface ScoreTile {
+  id: string
+  abbr: string
+  sport: string
+  status: string
+  score: string
+  viewers?: string
+  live: boolean
+}
+
+export const SCORE_STRIP: ScoreTile[] = [
+  { id: 'jordan-lebron', abbr: 'MJ vs LBJ', sport: 'Basketball', status: 'LIVE Q4 2:14', score: '104 - 101', viewers: '1.4M', live: true },
+  { id: 'brazil-argentina', abbr: 'BRA vs ARG', sport: 'Soccer', status: "LIVE 78'", score: '2 - 2', viewers: '1.6M', live: true },
+  { id: 'ali-tyson', abbr: 'ALI vs TYS', sport: 'Boxing', status: 'LIVE RD 9', score: '1:42', viewers: '980K', live: true },
+  { id: 'senna-verstappen', abbr: 'SEN vs VER', sport: 'Formula 1', status: 'LIVE LAP 58/78', score: 'VER +0.4s', viewers: '760K', live: true },
+  { id: 'gretzky-mcdavid', abbr: 'GRETZKY vs MCDAVID', sport: 'Hockey', status: 'LIVE 3RD 6:10', score: '4 - 4', viewers: '610K', live: true },
+  { id: 'khabib-gsp', abbr: 'KHABIB vs GSP', sport: 'MMA', status: 'LIVE RD 3', score: '2:37', viewers: '540K', live: true },
+  { id: 'patriots-chiefs', abbr: 'BRADY vs MAHOMES', sport: 'Football', status: 'TONIGHT', score: '8:00 PM ET', live: false },
+  { id: 'ruth-ohtani', abbr: 'RUTH vs OHTANI', sport: 'Baseball', status: 'TOMORROW', score: '7:30 PM ET', live: false },
+]
+
+export interface SportGroup { label: string; ids: string[] }
+
+export const LIVE_GROUPS: SportGroup[] = [
+  { label: 'Basketball', ids: ['jordan-lebron'] },
+  { label: 'Combat Sports', ids: ['ali-tyson', 'khabib-gsp'] },
+  { label: 'Soccer & Racing', ids: ['brazil-argentina', 'senna-verstappen'] },
+  { label: 'Hockey', ids: ['gretzky-mcdavid'] },
+  { label: 'Football', ids: ['patriots-chiefs'] },
+]
+
+export interface Multiview { id: string; title: string; ids: string[]; viewers: string }
+
+export const MULTIVIEWS: Multiview[] = [
+  { id: 'mv-hoops-boxing', title: 'Basketball + Boxing Multiview', ids: ['jordan-lebron', 'ali-tyson', 'brazil-argentina', 'khabib-gsp'], viewers: '212K watching' },
+  { id: 'mv-soccer-f1', title: 'All-Time Soccer + Monaco F1 Multiview', ids: ['brazil-argentina', 'senna-verstappen'], viewers: '148K watching' },
+  { id: 'mv-legends', title: 'Legends Quad: Hoops, Hockey, Soccer, F1', ids: ['jordan-lebron', 'patriots-chiefs', 'brazil-argentina', 'senna-verstappen'], viewers: '96K watching' },
+]
+
+export interface PollOption { id: string; title: string; sport: string; votes: number }
+
+export const POLL: PollOption[] = [
+  { id: 'bulls-lakers', title: "'96 Bulls vs. '01 Lakers", sport: 'Basketball', votes: 96400 },
+  { id: 'tyson-jones', title: 'Prime Mike Tyson vs. Prime Jon Jones', sport: 'Boxing vs. MMA', votes: 71200 },
+  { id: 'usa-world', title: 'All-Time USA vs. All-Time World', sport: 'Basketball', votes: 58900 },
+  { id: 'federer-alcaraz', title: "Federer '06 vs. Alcaraz '24 · Wimbledon", sport: 'Tennis', votes: 47300 },
+]
+
+export interface BrowseIcon {
+  id: string
+  label: string
+  icon: string
+  group: 'Featured' | 'Sports' | 'Formats & Eras'
+  filter: string
+  colors: [string, string]
+}
+
+export const BROWSE_ICONS: BrowseIcon[] = [
+  { id: 'f-live', label: 'Live Now', icon: 'live', group: 'Featured', filter: 'live', colors: ['#e50914', '#7f0a10'] },
+  { id: 'f-fan', label: 'Fan-Voted', icon: 'vote', group: 'Featured', filter: 'fan', colors: ['#7c3aed', '#3b1d80'] },
+  { id: 'f-classics', label: 'All-Time Classics', icon: 'trophy', group: 'Featured', filter: 'all', colors: ['#d4a017', '#7a5a08'] },
+  { id: 'f-originals', label: 'MSL Originals', icon: 'film', group: 'Featured', filter: 'originals', colors: ['#0ea5e9', '#075985'] },
+  { id: 's-bball', label: 'Basketball', icon: 'basketball', group: 'Sports', filter: 'Basketball', colors: ['#f97316', '#9a3412'] },
+  { id: 's-soccer', label: 'Soccer', icon: 'soccer', group: 'Sports', filter: 'Soccer', colors: ['#16a34a', '#14532d'] },
+  { id: 's-boxing', label: 'Boxing', icon: 'boxing', group: 'Sports', filter: 'Boxing', colors: ['#dc2626', '#7f1d1d'] },
+  { id: 's-f1', label: 'Formula 1', icon: 'f1', group: 'Sports', filter: 'Formula 1', colors: ['#ef4444', '#1f2937'] },
+  { id: 's-mma', label: 'MMA', icon: 'mma', group: 'Sports', filter: 'MMA', colors: ['#475569', '#0f172a'] },
+  { id: 's-football', label: 'Football', icon: 'football', group: 'Sports', filter: 'Football', colors: ['#92400e', '#451a03'] },
+  { id: 's-baseball', label: 'Baseball', icon: 'baseball', group: 'Sports', filter: 'Baseball', colors: ['#2563eb', '#1e3a8a'] },
+  { id: 's-hockey', label: 'Hockey', icon: 'hockey', group: 'Sports', filter: 'Hockey', colors: ['#0891b2', '#164e63'] },
+  { id: 's-tennis', label: 'Tennis', icon: 'tennis', group: 'Sports', filter: 'Tennis', colors: ['#84cc16', '#3f6212'] },
+  { id: 's-track', label: 'Track & Field', icon: 'track', group: 'Sports', filter: 'Track & Field', colors: ['#db2777', '#831843'] },
+  { id: 'e-eras', label: 'Cross-Era', icon: 'clock', group: 'Formats & Eras', filter: 'all', colors: ['#4f46e5', '#312e81'] },
+  { id: 'e-teams', label: 'All-Time Teams', icon: 'shield', group: 'Formats & Eras', filter: 'teams', colors: ['#ca8a04', '#713f12'] },
+  { id: 'e-replays', label: 'Replays', icon: 'replay', group: 'Formats & Eras', filter: 'replays', colors: ['#0d9488', '#134e4a'] },
+  { id: 'e-multi', label: 'Multiviews', icon: 'grid', group: 'Formats & Eras', filter: 'multi', colors: ['#9333ea', '#581c87'] },
+]
+
+export interface ReplayItem { id: string; final: string; when: string; viewers: string }
+
+export const REPLAYS: ReplayItem[] = [
+  { id: 'bulls-warriors', final: 'Final · Bulls 108, Warriors 104', when: 'Last night', viewers: '3.2M views' },
+  { id: 'ali-tyson', final: 'Final · Ali wins by split decision', when: 'Saturday', viewers: '4.1M views' },
+  { id: 'brazil-argentina', final: 'Final · Brazil 3, Argentina 2 (AET)', when: 'Friday', viewers: '5.0M views' },
+  { id: 'senna-verstappen', final: 'Final · Senna wins by 0.21s', when: 'Sunday', viewers: '1.9M views' },
+  { id: 'gretzky-mcdavid', final: 'Final · McDavid 6, Gretzky 5 (OT)', when: 'Thursday', viewers: '1.4M views' },
+  { id: 'khabib-gsp', final: 'Final · GSP wins by unanimous decision', when: 'Wednesday', viewers: '1.2M views' },
+]
