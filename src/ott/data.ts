@@ -4,8 +4,8 @@
 export const img = (file: string) => `${import.meta.env.BASE_URL}images/${file}?v=3`
 
 export const IMG = {
-  jordanLebron: 'hero-jordan-vs-lebron-v3.jpg',
-  jordanLebronCard: 'card-jordan-vs-lebron-v3.jpg',
+  jordanLebron: 'hero-jordan-vs-lebron-v4.jpg',
+  jordanLebronCard: 'card-jordan-vs-lebron-v4.jpg',
   bullsWarriors: 'basketball-96bulls-vs-17warriors-v3.jpg',
   aliTyson: 'boxing-ali-vs-tyson-v3.jpg',
   khabibGsp: 'mma-khabib-vs-gsp-v3.jpg',
