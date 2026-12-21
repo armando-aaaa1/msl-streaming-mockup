@@ -1,0 +1,1246 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  Bell,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Info,
+  Pause,
+  Play,
+  Plus,
+  RotateCcw,
+  RotateCw,
+  Search,
+  Volume2,
+  VolumeX,
+  X,
+  Maximize,
+  Settings,
+  Subtitles,
+  Cast,
+} from 'lucide-react'
+import {
+  CONTINUE,
+  HERO_IDS,
+  LIVE,
+  MATCHUPS,
+  ORIGINALS,
+  SCHEDULE,
+  SPORTS,
+  TITLES,
+  TOP10,
+  UPCOMING,
+  byId,
+  img,
+  type Sport,
+  type Title,
+} from './data'
+import './ott.css'
+
+type View = 'home' | 'live' | 'sports' | 'originals' | 'mylist'
+
+const VIEWS: { id: View; label: string }[] = [
+  { id: 'home', label: 'Home' },
+  { id: 'live', label: 'Live Now' },
+  { id: 'sports', label: 'Sports' },
+  { id: 'originals', label: 'Originals' },
+  { id: 'mylist', label: 'My List' },
+]
+
+const LIST_KEY = 'msl-my-list'
+
+function loadList(): string[] {
+  try {
+    const raw = localStorage.getItem(LIST_KEY)
+    if (raw) return JSON.parse(raw) as string[]
+  } catch {
+    /* ignore */
+  }
+  return ['ali-tyson', 'orig-reborn', 'senna-verstappen']
+}
+
+function LiveBadge({ small }: { small?: boolean }) {
+  return (
+    <span className={`ott-live ${small ? 'ott-live-sm' : ''}`}>
+      <span className="ott-live-dot" />
+      LIVE
+    </span>
+  )
+}
+
+function Badge({ t, label }: { t: Title; label?: string }) {
+  if (label) {
+    const live = label === 'LIVE'
+    return live ? <LiveBadge small /> : <span className="ott-chip">{label}</span>
+  }
+  if (t.badge === 'LIVE') return <LiveBadge small />
+  if (t.badge === 'ORIGINAL') return <span className="ott-chip ott-chip-original">MSL ORIGINAL</span>
+  if (t.badge === 'NEW') return <span className="ott-chip ott-chip-original">NEW EPISODE</span>
+  return <span className="ott-chip">{t.when ?? t.badge}</span>
+}
+
+/* ---------------- Rail ---------------- */
+
+function Rail({
+  title,
+  subtitle,
+  children,
+  id,
+  action,
+}: {
+  title: string
+  subtitle?: string
+  children: React.ReactNode
+  id?: string
+  action?: React.ReactNode
+}) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [canL, setCanL] = useState(false)
+  const [canR, setCanR] = useState(true)
+
+  const update = useCallback(() => {
+    const el = ref.current
+    if (!el) return
+    setCanL(el.scrollLeft > 8)
+    setCanR(el.scrollLeft + el.clientWidth < el.scrollWidth - 8)
+  }, [])
+
+  useEffect(() => {
+    update()
+    const el = ref.current
+    if (!el) return
+    el.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    return () => {
+      el.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+    }
+  }, [update, children])
+
+  const scroll = (dir: 1 | -1) => {
+    const el = ref.current
+    if (!el) return
+    el.scrollBy({ left: dir * el.clientWidth * 0.85, behavior: 'smooth' })
+  }
+
+  return (
+    <section className="ott-rail" id={id}>
+      <div className="ott-rail-head">
+        <h2 className="ott-rail-title">
+          {title}
+          {subtitle && <span className="ott-rail-sub">{subtitle}</span>}
+        </h2>
+        {action}
+      </div>
+      <div className="ott-rail-wrap">
+        {canL && (
+          <button className="ott-arrow ott-arrow-l" onClick={() => scroll(-1)} aria-label={`Scroll ${title} left`}>
+            <ChevronLeft size={30} />
+          </button>
+        )}
+        <div className="ott-rail-track" ref={ref}>
+          {children}
+        </div>
+        {canR && (
+          <button className="ott-arrow ott-arrow-r" onClick={() => scroll(1)} aria-label={`Scroll ${title} right`}>
+            <ChevronRight size={30} />
+          </button>
+        )}
+      </div>
+    </section>
+  )
+}
+
+/* ---------------- Cards ---------------- */
+
+interface CardProps {
+  t: Title
+  inList: boolean
+  onOpen: (t: Title) => void
+  onPlay: (t: Title) => void
+  onToggleList: (id: string) => void
+  progress?: number
+  progressLabel?: string
+  badgeLabel?: string
+  variant?: 'default' | 'live' | 'schedule'
+  rank?: number
+}
+
+function Card({ t, inList, onOpen, onPlay, onToggleList, progress, progressLabel, badgeLabel, variant = 'default', rank }: CardProps) {
+  const playable = t.badge === 'LIVE' || t.kind === 'original' || progress !== undefined
+  return (
+    <div className={`ott-card-slot ${rank ? 'ott-card-slot-rank' : ''}`}>
+      {rank && (
+        <span className={`ott-rank ${rank === 10 ? 'ott-rank-10' : ''}`} aria-hidden>
+          {rank}
+        </span>
+      )}
+      <article
+        className={`ott-card ${variant === 'live' ? 'ott-card-live' : ''}`}
+        tabIndex={0}
+        role="button"
+        aria-label={t.title}
+        onClick={() => onOpen(t)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') onOpen(t)
+        }}
+      >
+        <div className="ott-card-media">
+          <img src={img(t.image)} alt={t.title} loading="lazy" draggable={false} />
+          <div className="ott-card-badge">
+            <Badge t={t} label={badgeLabel} />
+          </div>
+          {variant === 'live' && t.scorebug && (
+            <div className="ott-scorebug">
+              <span className="ott-scorebug-live">
+                <span className="ott-live-dot" />
+              </span>
+              {t.scorebug}
+            </div>
+          )}
+          {progress !== undefined && (
+            <div className="ott-progress">
+              <div className="ott-progress-fill" style={{ width: `${progress}%` }} />
+            </div>
+          )}
+          <div className="ott-card-hover">
+            <div className="ott-card-actions">
+              <button
+                className="ott-round ott-round-white"
+                aria-label={playable ? `Play ${t.title}` : `Details for ${t.title}`}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  if (playable || t.badge === 'LIVE') onPlay(t)
+                  else onOpen(t)
+                }}
+              >
+                {t.badge === 'TONIGHT' || t.badge === 'TOMORROW' ? <Info size={16} /> : <Play size={16} fill="currentColor" />}
+              </button>
+              <button
+                className={`ott-round ${inList ? 'ott-round-on' : ''}`}
+                aria-label={inList ? 'Remove from My List' : 'Add to My List'}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onToggleList(t.id)
+                }}
+              >
+                {inList ? <Check size={16} /> : <Plus size={16} />}
+              </button>
+              <button
+                className="ott-round ott-round-right"
+                aria-label={`Details for ${t.title}`}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onOpen(t)
+                }}
+              >
+                <ChevronRight size={16} />
+              </button>
+            </div>
+            <div className="ott-card-hover-title">{t.short}</div>
+            <div className="ott-card-hover-meta">
+              {progressLabel ? (
+                <span className="ott-muted">{progressLabel}</span>
+              ) : (
+                <>
+                  <span>{t.sport}</span>
+                  <span className="ott-dot-sep">·</span>
+                  <span>{t.rating}</span>
+                  <span className="ott-dot-sep">·</span>
+                  <span>{t.kind === 'original' ? t.duration : t.year}</span>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+        {(variant !== 'default' || progress !== undefined) && (
+          <div className="ott-card-caption">
+            <div className="ott-card-caption-title">{t.short}</div>
+            <div className="ott-card-caption-sub">
+              {progressLabel ?? (variant === 'live' ? t.viewers : `${t.sport} · ${t.kind === 'original' ? 'MSL Original' : t.year}`)}
+            </div>
+          </div>
+        )}
+      </article>
+    </div>
+  )
+}
+
+/* ---------------- Hero ---------------- */
+
+function Hero({
+  list,
+  onPlay,
+  onOpen,
+  onToggleList,
+}: {
+  list: string[]
+  onPlay: (t: Title) => void
+  onOpen: (t: Title) => void
+  onToggleList: (id: string) => void
+}) {
+  const slides = HERO_IDS.map(byId)
+  const [idx, setIdx] = useState(0)
+  const [paused, setPaused] = useState(false)
+
+  useEffect(() => {
+    if (paused) return
+    const h = window.setInterval(() => setIdx((i) => (i + 1) % slides.length), 8000)
+    return () => window.clearInterval(h)
+  }, [paused, slides.length, idx])
+
+  const t = slides[idx]
+  const inList = list.includes(t.id)
+
+  return (
+    <section
+      className="ott-hero"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      aria-roledescription="carousel"
+    >
+      {slides.map((s, i) => (
+        <div key={s.id} className={`ott-hero-slide ${i === idx ? 'is-active' : ''}`} aria-hidden={i !== idx}>
+          <img src={img(s.image)} alt={s.title} className="ott-hero-img" />
+        </div>
+      ))}
+      <div className="ott-hero-vignette-left" />
+      <div className="ott-hero-vignette-bottom" />
+      <div className="ott-hero-vignette-top" />
+
+      <div className="ott-hero-content" key={t.id}>
+        <div className="ott-hero-kicker">
+          <span className="ott-hero-brand">MSL</span>
+          <span className="ott-hero-kicker-text">{t.badge === 'LIVE' ? 'LIVE EVENT' : 'FEATURED'}</span>
+        </div>
+        <h1 className="ott-hero-title">{t.title}</h1>
+        <div className="ott-hero-meta">
+          {t.badge === 'LIVE' && <LiveBadge />}
+          {t.meta
+            .filter((m) => m !== 'LIVE NOW')
+            .map((m, i, arr) => (
+              <span key={m} className="ott-hero-meta-item">
+                {m}
+                {i < arr.length - 1 && <span className="ott-dot-sep">·</span>}
+              </span>
+            ))}
+          <span className="ott-hero-meta-item">
+            <span className="ott-dot-sep">·</span>
+            {t.year}
+          </span>
+          <span className="ott-rating">{t.rating}</span>
+        </div>
+        <p className="ott-hero-desc">{t.description}</p>
+        <div className="ott-hero-cta">
+          <button className="ott-btn ott-btn-white" onClick={() => onPlay(t)}>
+            <Play size={20} fill="currentColor" />
+            {t.badge === 'LIVE' ? 'Watch Live' : 'Play'}
+          </button>
+          <button className="ott-btn ott-btn-glass" onClick={() => onToggleList(t.id)}>
+            {inList ? <Check size={20} /> : <Plus size={20} />}
+            {inList ? 'In My List' : 'My List'}
+          </button>
+          <button className="ott-btn ott-btn-glass ott-btn-icon" onClick={() => onOpen(t)} aria-label="Details">
+            <Info size={20} />
+            <span className="ott-btn-label">Details</span>
+          </button>
+        </div>
+      </div>
+
+      <div className="ott-hero-switcher">
+        {slides.map((s, i) => (
+          <button
+            key={s.id}
+            className={`ott-hero-thumb ${i === idx ? 'is-active' : ''}`}
+            onClick={() => setIdx(i)}
+            aria-label={`Show ${s.title}`}
+          >
+            <img src={img(s.image)} alt="" />
+            <span className="ott-hero-thumb-label">{s.id === 'bulls-warriors' ? "Bulls vs. Warriors" : s.short}</span>
+            {i === idx && !paused && <span className="ott-hero-thumb-progress" key={`${idx}-p`} />}
+          </button>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+/* ---------------- Detail modal ---------------- */
+
+function DetailModal({
+  t,
+  list,
+  onClose,
+  onPlay,
+  onOpen,
+  onToggleList,
+}: {
+  t: Title
+  list: string[]
+  onClose: () => void
+  onPlay: (t: Title) => void
+  onOpen: (t: Title) => void
+  onToggleList: (id: string) => void
+}) {
+  const inList = list.includes(t.id)
+  const more = useMemo(() => {
+    const same = TITLES.filter((x) => x.id !== t.id && (x.sport === t.sport || x.kind === t.kind))
+    const rest = TITLES.filter((x) => x.id !== t.id && !same.includes(x))
+    return [...same, ...rest].slice(0, 6)
+  }, [t])
+  const upcoming = t.badge === 'TONIGHT' || t.badge === 'TOMORROW'
+
+  useEffect(() => {
+    const el = document.querySelector('.ott-modal-scroll')
+    el?.scrollTo(0, 0)
+  }, [t.id])
+
+  return (
+    <div className="ott-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-label={t.title}>
+      <div className="ott-modal" onClick={(e) => e.stopPropagation()}>
+        <button className="ott-close" onClick={onClose} aria-label="Close">
+          <X size={22} />
+        </button>
+        <div className="ott-modal-scroll">
+          <div className="ott-modal-hero">
+            <img src={img(t.image)} alt={t.title} />
+            <div className="ott-modal-hero-fade" />
+            <div className="ott-modal-hero-content">
+              <div className="ott-hero-kicker">
+                <span className="ott-hero-brand">MSL</span>
+                <span className="ott-hero-kicker-text">
+                  {t.kind === 'original' ? 'ORIGINAL' : t.badge === 'LIVE' ? 'LIVE EVENT' : t.sport.toUpperCase()}
+                </span>
+              </div>
+              <h2 className="ott-modal-title">{t.title}</h2>
+              <div className="ott-modal-cta">
+                <button className="ott-btn ott-btn-white" onClick={() => onPlay(t)}>
+                  <Play size={20} fill="currentColor" />
+                  {t.badge === 'LIVE' ? 'Watch Live' : upcoming ? 'Watch Trailer' : 'Play'}
+                </button>
+                <button
+                  className={`ott-round ott-round-lg ${inList ? 'ott-round-on' : ''}`}
+                  onClick={() => onToggleList(t.id)}
+                  aria-label={inList ? 'Remove from My List' : 'Add to My List'}
+                >
+                  {inList ? <Check size={20} /> : <Plus size={20} />}
+                </button>
+              </div>
+            </div>
+          </div>
+          <div className="ott-modal-body">
+            <div className="ott-modal-main">
+              <div className="ott-modal-meta">
+                {t.badge === 'LIVE' && <LiveBadge small />}
+                {t.when && <span className="ott-chip">{t.when}</span>}
+                <span className="ott-strong">{t.year}</span>
+                <span className="ott-rating">{t.rating}</span>
+                <span>{t.duration}</span>
+                <span className="ott-hd">4K HDR</span>
+                <span className="ott-hd">5.1</span>
+              </div>
+              <p className="ott-modal-desc">{t.longDescription}</p>
+
+              <h3 className="ott-modal-h3">{t.kind === 'original' ? 'Episodes' : 'Series & Key Moments'}</h3>
+              <ul className="ott-episodes">
+                {t.chapters.map((c, i) => (
+                  <li key={c.title} className="ott-episode">
+                    <span className="ott-episode-num">{i + 1}</span>
+                    <button
+                      className="ott-episode-thumb"
+                      onClick={() => onPlay(t)}
+                      aria-label={`Play ${c.title}`}
+                    >
+                      <img src={img(t.image)} alt="" loading="lazy" />
+                      <span className="ott-episode-play">
+                        <Play size={18} fill="currentColor" />
+                      </span>
+                    </button>
+                    <div className="ott-episode-text">
+                      <div className="ott-episode-title">{c.title}</div>
+                      <div className="ott-episode-meta">{c.meta}</div>
+                    </div>
+                    <span className="ott-episode-dur">{c.duration}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <aside className="ott-modal-side">
+              {t.specs.map((s) => (
+                <div key={s.label} className="ott-spec">
+                  <div className="ott-spec-label">{s.label}</div>
+                  <div className="ott-spec-value">{s.value}</div>
+                </div>
+              ))}
+              <div className="ott-spec">
+                <div className="ott-spec-label">Sport</div>
+                <div className="ott-spec-value">{t.sport}</div>
+              </div>
+              <div className="ott-spec">
+                <div className="ott-spec-label">Genres</div>
+                <div className="ott-spec-value">{t.tags.join(', ')}</div>
+              </div>
+            </aside>
+          </div>
+          <div className="ott-modal-more">
+            <h3 className="ott-modal-h3">More Like This</h3>
+            <div className="ott-more-grid">
+              {more.map((m) => (
+                <button key={m.id} className="ott-more-card" onClick={() => onOpen(m)}>
+                  <div className="ott-more-media">
+                    <img src={img(m.image)} alt={m.title} loading="lazy" />
+                    <div className="ott-card-badge">
+                      <Badge t={m} />
+                    </div>
+                  </div>
+                  <div className="ott-more-title">{m.short}</div>
+                  <div className="ott-more-sub">{m.kind === 'original' ? 'MSL Original' : m.sport}</div>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/* ---------------- Player ---------------- */
+
+const ANGLES = ['Main Broadcast', "Courtside / Ringside", "Coach's Film Room", 'Multi-Cam']
+
+function fmt(sec: number) {
+  const s = Math.max(0, Math.floor(sec))
+  const h = Math.floor(s / 3600)
+  const m = Math.floor((s % 3600) / 60)
+  const ss = s % 60
+  return `${h > 0 ? `${h}:` : ''}${h > 0 ? String(m).padStart(2, '0') : m}:${String(ss).padStart(2, '0')}`
+}
+
+function Player({ t, onClose }: { t: Title; onClose: () => void }) {
+  const live = t.badge === 'LIVE'
+  const duration = live ? 7200 : 3120
+  const [playing, setPlaying] = useState(true)
+  const [pos, setPos] = useState(live ? duration - 134 : 420)
+  const [muted, setMuted] = useState(false)
+  const [volume, setVolume] = useState(80)
+  const [angle, setAngle] = useState(ANGLES[0])
+  const [angleOpen, setAngleOpen] = useState(false)
+  const [idle, setIdle] = useState(false)
+
+  useEffect(() => {
+    if (!playing) return
+    const h = window.setInterval(() => setPos((p) => Math.min(duration, p + 1)), 1000)
+    return () => window.clearInterval(h)
+  }, [playing, duration])
+
+  useEffect(() => {
+    let timer = window.setTimeout(() => setIdle(true), 3500)
+    const move = () => {
+      setIdle(false)
+      window.clearTimeout(timer)
+      timer = window.setTimeout(() => setIdle(true), 3500)
+    }
+    window.addEventListener('mousemove', move)
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener('mousemove', move)
+    }
+  }, [])
+
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key === ' ') {
+        e.preventDefault()
+        setPlaying((p) => !p)
+      }
+      if (e.key === 'ArrowLeft') setPos((p) => Math.max(0, p - 10))
+      if (e.key === 'ArrowRight') setPos((p) => Math.min(duration, p + 10))
+    }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  }, [duration])
+
+  const pct = (pos / duration) * 100
+  const angleClass = ANGLES.indexOf(angle)
+
+  return (
+    <div className={`ott-player ${idle && playing ? 'is-idle' : ''}`} role="dialog" aria-modal="true" aria-label={`Playing ${t.title}`}>
+      <div className={`ott-player-stage angle-${angleClass} ${playing ? 'is-playing' : ''}`}>
+        <img src={img(t.image)} alt="" className="ott-player-img" />
+        {angleClass === 3 && (
+          <div className="ott-multicam">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className={`ott-multicam-cell mc-${i}`}>
+                <img src={img(t.image)} alt="" />
+                <span>{['Main', 'Tight', 'Wide', 'Reverse'][i]}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+      <div className="ott-player-shade-top" />
+      <div className="ott-player-shade-bottom" />
+
+      <div className="ott-player-top">
+        <div className="ott-scorebug-big">
+          {live && (
+            <span className="ott-scorebug-big-live">
+              <span className="ott-live-dot" />
+              LIVE
+            </span>
+          )}
+          <span className="ott-scorebug-big-text">{live && t.scorebug ? t.scorebug : t.short}</span>
+          {live && t.viewers && <span className="ott-scorebug-big-viewers">{t.viewers}</span>}
+        </div>
+        <div className="ott-player-top-right">
+          <span className="ott-player-brand">MSL</span>
+          <button className="ott-close ott-close-player" onClick={onClose} aria-label="Close player">
+            <X size={24} />
+          </button>
+        </div>
+      </div>
+
+      {!playing && (
+        <button className="ott-player-center" onClick={() => setPlaying(true)} aria-label="Play">
+          <Play size={44} fill="currentColor" />
+        </button>
+      )}
+
+      <div className="ott-player-controls">
+        <div className="ott-player-title-row">
+          <div>
+            <div className="ott-player-title">{t.title}</div>
+            <div className="ott-player-sub">
+              {angle} · {t.sport}
+            </div>
+          </div>
+        </div>
+        <div className="ott-timeline">
+          <span className="ott-time">{live ? `-${fmt(duration - pos)}` : fmt(pos)}</span>
+          <div
+            className="ott-scrub"
+            onClick={(e) => {
+              const r = e.currentTarget.getBoundingClientRect()
+              setPos(((e.clientX - r.left) / r.width) * duration)
+            }}
+          >
+            <div className="ott-scrub-track">
+              <div className="ott-scrub-fill" style={{ width: `${live ? 100 : pct}%` }} />
+              {live && <div className="ott-scrub-live-edge" style={{ left: `${pct}%` }} />}
+              <div className="ott-scrub-knob" style={{ left: `${pct}%` }} />
+            </div>
+          </div>
+          {live ? (
+            <button
+              className={`ott-golive ${duration - pos < 5 ? 'is-live' : ''}`}
+              onClick={() => setPos(duration)}
+            >
+              <span className="ott-live-dot" />
+              LIVE
+            </button>
+          ) : (
+            <span className="ott-time">{fmt(duration)}</span>
+          )}
+        </div>
+        <div className="ott-controls-row">
+          <div className="ott-controls-left">
+            <button className="ott-ctl" onClick={() => setPlaying((p) => !p)} aria-label={playing ? 'Pause' : 'Play'}>
+              {playing ? <Pause size={26} fill="currentColor" /> : <Play size={26} fill="currentColor" />}
+            </button>
+            <button className="ott-ctl" onClick={() => setPos((p) => Math.max(0, p - 10))} aria-label="Back 10 seconds">
+              <RotateCcw size={24} />
+              <span className="ott-ctl-num">10</span>
+            </button>
+            <button className="ott-ctl" onClick={() => setPos((p) => Math.min(duration, p + 10))} aria-label="Forward 10 seconds">
+              <RotateCw size={24} />
+              <span className="ott-ctl-num">10</span>
+            </button>
+            <div className="ott-volume">
+              <button className="ott-ctl" onClick={() => setMuted((m) => !m)} aria-label={muted ? 'Unmute' : 'Mute'}>
+                {muted || volume === 0 ? <VolumeX size={24} /> : <Volume2 size={24} />}
+              </button>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                value={muted ? 0 : volume}
+                onChange={(e) => {
+                  setVolume(Number(e.target.value))
+                  setMuted(false)
+                }}
+                aria-label="Volume"
+                className="ott-volume-range"
+                style={{ ['--v' as string]: `${muted ? 0 : volume}%` }}
+              />
+            </div>
+          </div>
+          <div className="ott-controls-right">
+            <div className="ott-angle">
+              <button className="ott-angle-btn" onClick={() => setAngleOpen((o) => !o)} aria-haspopup="listbox">
+                <span className="ott-angle-label">Camera</span>
+                {angle}
+              </button>
+              {angleOpen && (
+                <div className="ott-angle-menu" role="listbox">
+                  <div className="ott-angle-menu-title">Commentary & Camera Angle</div>
+                  {ANGLES.map((a) => (
+                    <button
+                      key={a}
+                      role="option"
+                      aria-selected={a === angle}
+                      className={`ott-angle-item ${a === angle ? 'is-active' : ''}`}
+                      onClick={() => {
+                        setAngle(a)
+                        setAngleOpen(false)
+                      }}
+                    >
+                      {a}
+                      {a === angle && <Check size={16} />}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+            <span className="ott-hd ott-hd-player">4K HDR</span>
+            <button className="ott-ctl" aria-label="Subtitles">
+              <Subtitles size={22} />
+            </button>
+            <button className="ott-ctl ott-ctl-desktop" aria-label="Cast">
+              <Cast size={22} />
+            </button>
+            <button className="ott-ctl ott-ctl-desktop" aria-label="Settings">
+              <Settings size={22} />
+            </button>
+            <button
+              className="ott-ctl"
+              aria-label="Fullscreen"
+              onClick={() => {
+                if (document.fullscreenElement) void document.exitFullscreen()
+                else void document.documentElement.requestFullscreen?.().catch(() => undefined)
+              }}
+            >
+              <Maximize size={22} />
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/* ---------------- Search ---------------- */
+
+function SearchPanel({
+  query,
+  setQuery,
+  onClose,
+  onOpen,
+}: {
+  query: string
+  setQuery: (q: string) => void
+  onClose: () => void
+  onOpen: (t: Title) => void
+}) {
+  const inputRef = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    inputRef.current?.focus()
+  }, [])
+  const q = query.trim().toLowerCase()
+  const results = q
+    ? TITLES.filter((t) =>
+        [t.title, t.short, t.sport, t.kind === 'original' ? 'original' : 'matchup', ...t.tags, t.description]
+          .join(' ')
+          .toLowerCase()
+          .includes(q),
+      )
+    : []
+  const suggestions = ['Live', 'Jordan', 'Original', 'Boxing', 'Formula 1', 'Messi']
+
+  return (
+    <div className="ott-search-layer" onClick={onClose}>
+      <div className="ott-search-panel" onClick={(e) => e.stopPropagation()}>
+        <div className="ott-search-box">
+          <Search size={20} />
+          <input
+            ref={inputRef}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search matchups, originals, sports, legends"
+            aria-label="Search"
+          />
+          {query && (
+            <button className="ott-search-clear" onClick={() => setQuery('')} aria-label="Clear search">
+              <X size={18} />
+            </button>
+          )}
+          <button className="ott-search-close" onClick={onClose}>
+            Close
+          </button>
+        </div>
+        {!q && (
+          <div className="ott-search-suggest">
+            <span className="ott-muted">Try</span>
+            {suggestions.map((s) => (
+              <button key={s} className="ott-pill" onClick={() => setQuery(s)}>
+                {s}
+              </button>
+            ))}
+          </div>
+        )}
+        {q && (
+          <div className="ott-search-results">
+            <div className="ott-search-count">
+              {results.length} result{results.length === 1 ? '' : 's'} for "{query.trim()}"
+            </div>
+            {results.length === 0 && <div className="ott-empty">Nothing matched. Try a sport, a legend or "Original".</div>}
+            <div className="ott-search-grid">
+              {results.map((t) => (
+                <button
+                  key={t.id}
+                  className="ott-more-card"
+                  onClick={() => {
+                    onOpen(t)
+                  }}
+                >
+                  <div className="ott-more-media">
+                    <img src={img(t.image)} alt={t.title} />
+                    <div className="ott-card-badge">
+                      <Badge t={t} />
+                    </div>
+                  </div>
+                  <div className="ott-more-title">{t.short}</div>
+                  <div className="ott-more-sub">
+                    {t.kind === 'original' ? 'MSL Original' : t.sport} · {t.year}
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+/* ---------------- Page headers ---------------- */
+
+function PageHeader({ eyebrow, title, sub }: { eyebrow?: string; title: string; sub?: string }) {
+  return (
+    <header className="ott-page-head">
+      {eyebrow && <div className="ott-page-eyebrow">{eyebrow}</div>}
+      <h1 className="ott-page-title">{title}</h1>
+      {sub && <p className="ott-page-sub">{sub}</p>}
+    </header>
+  )
+}
+
+function Grid({ items, render }: { items: Title[]; render: (t: Title) => React.ReactNode }) {
+  if (items.length === 0) return <div className="ott-empty">Nothing here yet.</div>
+  return <div className="ott-grid">{items.map(render)}</div>
+}
+
+/* ---------------- App ---------------- */
+
+export function StreamingApp() {
+  const [view, setView] = useState<View>('home')
+  const [list, setList] = useState<string[]>(loadList)
+  const [detail, setDetail] = useState<Title | null>(null)
+  const [player, setPlayer] = useState<Title | null>(null)
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [query, setQuery] = useState('')
+  const [scrolled, setScrolled] = useState(false)
+  const [sport, setSport] = useState<'All' | Sport>('All')
+  const [browseSport, setBrowseSport] = useState<'All' | Sport>('All')
+  const [bellOpen, setBellOpen] = useState(false)
+  const [profileOpen, setProfileOpen] = useState(false)
+  const [toast, setToast] = useState<string | null>(null)
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(LIST_KEY, JSON.stringify(list))
+    } catch {
+      /* ignore */
+    }
+  }, [list])
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  const modalOpen = detail !== null || player !== null || searchOpen
+  useEffect(() => {
+    document.body.style.overflow = modalOpen ? 'hidden' : ''
+    return () => {
+      document.body.style.overflow = ''
+    }
+  }, [modalOpen])
+
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      if (player) setPlayer(null)
+      else if (detail) setDetail(null)
+      else if (searchOpen) setSearchOpen(false)
+      setBellOpen(false)
+      setProfileOpen(false)
+    }
+    window.addEventListener('keydown', key)
+    return () => window.removeEventListener('keydown', key)
+  }, [player, detail, searchOpen])
+
+  useEffect(() => {
+    if (!toast) return
+    const h = window.setTimeout(() => setToast(null), 2200)
+    return () => window.clearTimeout(h)
+  }, [toast])
+
+  const toggleList = (id: string) => {
+    setList((l) => {
+      const has = l.includes(id)
+      setToast(has ? `Removed ${byId(id).short} from My List` : `Added ${byId(id).short} to My List`)
+      return has ? l.filter((x) => x !== id) : [...l, id]
+    })
+  }
+
+  const go = (v: View) => {
+    setView(v)
+    setSearchOpen(false)
+    setBellOpen(false)
+    setProfileOpen(false)
+    window.scrollTo({ top: 0 })
+  }
+
+  const openDetail = (t: Title) => {
+    setPlayer(null)
+    setDetail(t)
+  }
+  const play = (t: Title) => {
+    setDetail(null)
+    setPlayer(t)
+  }
+
+  const card = (t: Title, extra: Partial<CardProps> = {}) => (
+    <Card
+      key={`${extra.rank ?? ''}-${t.id}-${extra.badgeLabel ?? ''}`}
+      t={t}
+      inList={list.includes(t.id)}
+      onOpen={openDetail}
+      onPlay={play}
+      onToggleList={toggleList}
+      {...extra}
+    />
+  )
+
+  const browseItems = browseSport === 'All' ? MATCHUPS : MATCHUPS.filter((t) => t.sport === browseSport)
+  const sportsItems = sport === 'All' ? MATCHUPS : MATCHUPS.filter((t) => t.sport === sport)
+  const listItems = list.map(byId)
+
+  return (
+    <div className="ott">
+      <nav className={`ott-nav ${scrolled || view !== 'home' ? 'is-scrolled' : ''}`} aria-label="Main">
+        <div className="ott-nav-left">
+          <button className="ott-logo" onClick={() => go('home')} aria-label="Matrix Sports League home">
+            <span className="ott-logo-mark">MSL</span>
+            <span className="ott-logo-full">Matrix Sports League</span>
+          </button>
+          <div className="ott-nav-links">
+            {VIEWS.map((v) => (
+              <button
+                key={v.id}
+                className={`ott-nav-link ${view === v.id ? 'is-active' : ''}`}
+                onClick={() => go(v.id)}
+                aria-current={view === v.id ? 'page' : undefined}
+              >
+                {v.id === 'live' && <span className="ott-live-dot ott-nav-dot" />}
+                {v.label}
+                {v.id === 'mylist' && list.length > 0 && <span className="ott-nav-count">{list.length}</span>}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="ott-nav-right">
+          <button
+            className={`ott-nav-icon ${searchOpen ? 'is-active' : ''}`}
+            onClick={() => {
+              setSearchOpen((s) => !s)
+              setBellOpen(false)
+              setProfileOpen(false)
+            }}
+            aria-label="Search"
+          >
+            <Search size={21} />
+          </button>
+          <div className="ott-pop-wrap">
+            <button
+              className="ott-nav-icon"
+              onClick={() => {
+                setBellOpen((b) => !b)
+                setProfileOpen(false)
+              }}
+              aria-label="Alerts"
+            >
+              <Bell size={21} />
+              <span className="ott-bell-dot" />
+            </button>
+            {bellOpen && (
+              <div className="ott-pop">
+                <div className="ott-pop-title">Alerts</div>
+                {[
+                  { id: 'jordan-lebron', text: 'Jordan vs. LeBron Game 7 is live now', time: '2m ago' },
+                  { id: 'patriots-chiefs', text: "'07 Patriots vs. '20 Chiefs starts tonight at 8:00 PM ET", time: '1h ago' },
+                  { id: 'orig-film-room', text: 'New episode: The Film Room', time: '3h ago' },
+                ].map((a) => (
+                  <button
+                    key={a.id}
+                    className="ott-pop-item"
+                    onClick={() => {
+                      setBellOpen(false)
+                      openDetail(byId(a.id))
+                    }}
+                  >
+                    <img src={img(byId(a.id).image)} alt="" />
+                    <span>
+                      <span className="ott-pop-text">{a.text}</span>
+                      <span className="ott-pop-time">{a.time}</span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          <div className="ott-pop-wrap">
+            <button
+              className="ott-avatar"
+              onClick={() => {
+                setProfileOpen((p) => !p)
+                setBellOpen(false)
+              }}
+              aria-label="Profile"
+            >
+              A
+            </button>
+            {profileOpen && (
+              <div className="ott-pop ott-pop-profile">
+                <div className="ott-pop-title">Armando</div>
+                <button className="ott-pop-row" onClick={() => go('mylist')}>
+                  My List
+                </button>
+                <button className="ott-pop-row" onClick={() => setProfileOpen(false)}>
+                  Watch History
+                </button>
+                <button className="ott-pop-row" onClick={() => setProfileOpen(false)}>
+                  Account & Settings
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      </nav>
+
+      <div className="ott-mobile-tabs">
+        {VIEWS.map((v) => (
+          <button key={v.id} className={`ott-nav-link ${view === v.id ? 'is-active' : ''}`} onClick={() => go(v.id)}>
+            {v.id === 'live' && <span className="ott-live-dot ott-nav-dot" />}
+            {v.label}
+            {v.id === 'mylist' && list.length > 0 && <span className="ott-nav-count">{list.length}</span>}
+          </button>
+        ))}
+      </div>
+
+      {searchOpen && (
+        <SearchPanel
+          query={query}
+          setQuery={setQuery}
+          onClose={() => setSearchOpen(false)}
+          onOpen={(t) => {
+            setSearchOpen(false)
+            openDetail(t)
+          }}
+        />
+      )}
+
+      {view === 'home' && (
+        <main>
+          <Hero list={list} onPlay={play} onOpen={openDetail} onToggleList={toggleList} />
+          <div className="ott-home-body">
+            <Rail title="Live Now" subtitle={`${LIVE.length} events on air`}>
+              {LIVE.map((t) => card(t, { variant: 'live' }))}
+            </Rail>
+            <Rail title="Continue Watching" subtitle="for Armando">
+              {CONTINUE.map((c) => card(byId(c.id), { progress: c.progress, progressLabel: c.label }))}
+            </Rail>
+            <Rail title="Top 10 in the Matrix Today">
+              {TOP10.map((id, i) => card(byId(id), { rank: i + 1 }))}
+            </Rail>
+            <Rail
+              title="Browse by Sport"
+              action={
+                <div className="ott-pills" role="tablist" aria-label="Filter by sport">
+                  {(['All', ...SPORTS] as const).map((s) => (
+                    <button
+                      key={s}
+                      role="tab"
+                      aria-selected={browseSport === s}
+                      className={`ott-pill ${browseSport === s ? 'is-active' : ''}`}
+                      onClick={() => setBrowseSport(s)}
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              }
+            >
+              {browseItems.map((t) => card(t))}
+              {browseItems.length > 0 &&
+                ORIGINALS.filter((o) => browseSport !== 'All' && o.sport === browseSport).map((t) => card(t))}
+            </Rail>
+            <Rail title="Live & Upcoming Tonight">
+              {SCHEDULE.map((s) => card(byId(s.id), { variant: 'schedule', badgeLabel: s.label }))}
+            </Rail>
+            <Rail title="MSL Originals & Docuseries">
+              {ORIGINALS.map((t) => card(t))}
+            </Rail>
+          </div>
+        </main>
+      )}
+
+      {view === 'live' && (
+        <main className="ott-page">
+          <PageHeader eyebrow="On air now" title="Live Now" sub={`${LIVE.length} events streaming live across the Matrix.`} />
+          <Grid items={LIVE} render={(t) => card(t, { variant: 'live' })} />
+          <h2 className="ott-rail-title ott-section-title">Upcoming Schedule</h2>
+          <div className="ott-schedule">
+            {UPCOMING.map((s) => {
+              const t = byId(s.id)
+              return (
+                <button key={s.id + s.label} className="ott-schedule-row" onClick={() => openDetail(t)}>
+                  <span className="ott-schedule-when">{s.label}</span>
+                  <img src={img(t.image)} alt="" loading="lazy" />
+                  <span className="ott-schedule-text">
+                    <span className="ott-schedule-title">{t.title}</span>
+                    <span className="ott-schedule-sub">
+                      {t.sport} · {t.kind === 'original' ? 'MSL Original' : t.year}
+                    </span>
+                  </span>
+                  <span className="ott-schedule-channel">{s.channel}</span>
+                  <span className="ott-schedule-cta">{list.includes(t.id) ? 'Reminder on' : 'Remind me'}</span>
+                </button>
+              )
+            })}
+          </div>
+        </main>
+      )}
+
+      {view === 'sports' && (
+        <main className="ott-page">
+          <PageHeader eyebrow="Browse" title="Sports" sub="Every matchup across eight sports, from any era." />
+          <div className="ott-pills ott-pills-page" role="tablist" aria-label="Filter by sport">
+            {(['All', ...SPORTS] as const).map((s) => (
+              <button
+                key={s}
+                role="tab"
+                aria-selected={sport === s}
+                className={`ott-pill ${sport === s ? 'is-active' : ''}`}
+                onClick={() => setSport(s)}
+              >
+                {s}
+              </button>
+            ))}
+          </div>
+          <Grid items={sportsItems} render={(t) => card(t, { variant: 'schedule' })} />
+          {sport !== 'All' && ORIGINALS.some((o) => o.sport === sport) && (
+            <>
+              <h2 className="ott-rail-title ott-section-title">{sport} Originals</h2>
+              <Grid items={ORIGINALS.filter((o) => o.sport === sport)} render={(t) => card(t)} />
+            </>
+          )}
+          {sport === 'All' && (
+            <>
+              {SPORTS.map((s) => (
+                <Rail key={s} title={s}>
+                  {TITLES.filter((t) => t.sport === s).map((t) => card(t))}
+                </Rail>
+              ))}
+            </>
+          )}
+        </main>
+      )}
+
+      {view === 'originals' && (
+        <main className="ott-page">
+          <section className="ott-orig-hero">
+            <img src={img(byId('orig-reborn').image)} alt="" />
+            <div className="ott-orig-hero-fade" />
+            <div className="ott-orig-hero-content">
+              <div className="ott-hero-kicker">
+                <span className="ott-hero-brand">MSL</span>
+                <span className="ott-hero-kicker-text">ORIGINAL SERIES</span>
+              </div>
+              <h1 className="ott-hero-title">Where Legends Are Reborn</h1>
+              <p className="ott-hero-desc">The six-part docuseries on the first season of Matrix Sports League.</p>
+              <div className="ott-hero-cta">
+                <button className="ott-btn ott-btn-white" onClick={() => play(byId('orig-reborn'))}>
+                  <Play size={20} fill="currentColor" />
+                  Play Episode 1
+                </button>
+                <button className="ott-btn ott-btn-glass" onClick={() => openDetail(byId('orig-reborn'))}>
+                  <Info size={20} />
+                  Details
+                </button>
+              </div>
+            </div>
+          </section>
+          <div className="ott-page-inner">
+            <h2 className="ott-rail-title ott-section-title">All MSL Originals</h2>
+            <Grid items={ORIGINALS} render={(t) => card(t, { variant: 'schedule' })} />
+            <Rail title="Fight Camp & Training Docs">
+              {['orig-fight-camp', 'orig-octagon', 'orig-dynasties', 'orig-ice'].map((id) => card(byId(id)))}
+            </Rail>
+            <Rail title="Film Room & Breakdowns">
+              {['orig-film-room', 'orig-monaco', 'orig-century', 'orig-world-cup'].map((id) => card(byId(id)))}
+            </Rail>
+          </div>
+        </main>
+      )}
+
+      {view === 'mylist' && (
+        <main className="ott-page">
+          <PageHeader eyebrow="Your library" title="My List" sub={`${list.length} saved title${list.length === 1 ? '' : 's'}`} />
+          {listItems.length === 0 ? (
+            <div className="ott-empty">
+              Your list is empty. Tap <Plus size={14} style={{ display: 'inline', verticalAlign: '-2px' }} /> on any title to save it here.
+            </div>
+          ) : (
+            <Grid items={listItems} render={(t) => card(t, { variant: 'schedule' })} />
+          )}
+        </main>
+      )}
+
+      <footer className="ott-footer">
+        <div className="ott-footer-brand">
+          <span className="ott-logo-mark">MSL</span>
+          <span>Matrix Sports League</span>
+        </div>
+        <div className="ott-footer-tag">Where Legends Are Reborn.</div>
+        <div className="ott-footer-links">
+          <span>Help</span>
+          <span>Devices</span>
+          <span>Privacy</span>
+          <span>Terms</span>
+          <span>Accessibility</span>
+        </div>
+        <div className="ott-footer-copy">© 2030 Matrix Sports League. All rights reserved.</div>
+      </footer>
+
+      {detail && (
+        <DetailModal t={detail} list={list} onClose={() => setDetail(null)} onPlay={play} onOpen={openDetail} onToggleList={toggleList} />
+      )}
+      {player && <Player t={player} onClose={() => setPlayer(null)} />}
+      {toast && <div className="ott-toast">{toast}</div>}
+    </div>
+  )
+}
