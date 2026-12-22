@@ -999,3 +999,16 @@
 @media (max-width: 360px) {
   .ott-card-media .v3-soccer:not(.v3-cfb) .v3-soccer-score { font-size: 11px; }
 }
+
+/* ===== Mobile (<= 768px): top betting/score cards auto-carousel again (JS advances scrollLeft), swipe still works ===== */
+@media (max-width: 768px) {
+  .v3-strip {
+    scroll-snap-type: none;
+    touch-action: pan-x pan-y;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+  /* second (duplicate) set of tiles is needed for a seamless loop */
+  .v3-strip-group[aria-hidden="true"] { display: flex; }
+  .v3-strip-marquee { gap: 8px; }
+}

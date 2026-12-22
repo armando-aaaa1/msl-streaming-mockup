@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   BarChart3,
   Check,
@@ -114,24 +114,118 @@ export function FanBadge({ id, small }: { id: string; small?: boolean }) {
 /* ---------------- Top live score strip (NBA Watch style) ---------------- */
 
 export function ScoreStrip({ onPick }: { onPick: (t: Title) => void }) {
-  const base = import.meta.env.BASE_URL
+  const stripRef = useRef<HTMLDivElement>(null)
+
+  /* Mobile (<=768px): the strip is a horizontal scroller, so auto-advance it with scrollLeft
+     (same pace as the desktop marquee: one full set of tiles every 52s). Pauses while the
+     user touches/swipes and resumes shortly after. Desktop keeps its CSS marquee untouched. */
+  useEffect(() => {
+    const el = stripRef.current
+    if (!el) return
+    const mq = window.matchMedia('(max-width: 768px)')
+    let raf = 0
+    let last = 0
+    let pos = el.scrollLeft
+    let paused = false
+    let resumeTimer = 0
+    let dragged = false
+    let startX = 0
+    let startY = 0
+
+    const loopWidth = () => {
+      const groups = el.querySelectorAll<HTMLElement>('.v3-strip-group')
+      if (groups.length < 2) return 0
+      return groups[1].offsetLeft - groups[0].offsetLeft
+    }
+    const step = (now: number) => {
+      raf = requestAnimationFrame(step)
+      if (!mq.matches) return
+      const dt = last ? Math.min(now - last, 100) / 1000 : 0
+      last = now
+      if (paused) {
+        pos = el.scrollLeft
+        return
+      }
+      const w = loopWidth()
+      if (!w) return
+      pos += (w / 52) * dt
+      if (pos >= w) pos -= w
+      el.scrollLeft = pos
+    }
+    const pause = () => {
+      paused = true
+      window.clearTimeout(resumeTimer)
+    }
+    const resumeSoon = (delay = 1500) => {
+      window.clearTimeout(resumeTimer)
+      resumeTimer = window.setTimeout(() => {
+        pos = el.scrollLeft
+        paused = false
+      }, delay)
+    }
+    const onTouchStart = (e: TouchEvent) => {
+      pause()
+      dragged = false
+      startX = e.touches[0]?.clientX ?? 0
+      startY = e.touches[0]?.clientY ?? 0
+    }
+    const onTouchMove = (e: TouchEvent) => {
+      const t = e.touches[0]
+      if (t && (Math.abs(t.clientX - startX) > 8 || Math.abs(t.clientY - startY) > 8)) dragged = true
+    }
+    const onTouchEnd = () => resumeSoon()
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.pointerType !== 'touch') pause()
+    }
+    const onPointerUp = (e: PointerEvent) => {
+      if (e.pointerType !== 'touch') resumeSoon(800)
+    }
+    const onWheel = () => {
+      pause()
+      resumeSoon()
+    }
+    // a swipe that ends on a tile must not open that game
+    const onClickCapture = (e: MouseEvent) => {
+      if (dragged) {
+        e.preventDefault()
+        e.stopPropagation()
+        dragged = false
+      }
+    }
+    el.addEventListener('touchstart', onTouchStart, { passive: true })
+    el.addEventListener('touchmove', onTouchMove, { passive: true })
+    el.addEventListener('touchend', onTouchEnd, { passive: true })
+    el.addEventListener('touchcancel', onTouchEnd, { passive: true })
+    el.addEventListener('pointerdown', onPointerDown)
+    el.addEventListener('pointerup', onPointerUp)
+    el.addEventListener('pointercancel', onPointerUp)
+    el.addEventListener('wheel', onWheel, { passive: true })
+    el.addEventListener('click', onClickCapture, true)
+    raf = requestAnimationFrame(step)
+    return () => {
+      cancelAnimationFrame(raf)
+      window.clearTimeout(resumeTimer)
+      el.removeEventListener('touchstart', onTouchStart)
+      el.removeEventListener('touchmove', onTouchMove)
+      el.removeEventListener('touchend', onTouchEnd)
+      el.removeEventListener('touchcancel', onTouchEnd)
+      el.removeEventListener('pointerdown', onPointerDown)
+      el.removeEventListener('pointerup', onPointerUp)
+      el.removeEventListener('pointercancel', onPointerUp)
+      el.removeEventListener('wheel', onWheel)
+      el.removeEventListener('click', onClickCapture, true)
+    }
+  }, [])
   const renderTile = (s: (typeof SCORE_STRIP)[number], suffix: string) => {
     const t = byId(s.id)
     return (
       <button key={`${s.id}-${suffix}`} className={`v3-strip-tile ${s.live ? 'is-live' : ''}`} onClick={() => onPick(t)} aria-label={`${t.short}, ${s.status} ${s.score}`}>
         <span className="v3-strip-sport">{s.sport}</span>
         <span className="v3-strip-main">
-          {isSoccer(t) ? (
-            <span className="v3-strip-crests">
-              <img src={`${base}images/crest-brazil-v3.png?v=3`} alt="" />
-              <img src={`${base}images/crest-argentina-v3.png?v=3`} alt="" />
-            </span>
-          ) : null}
           <span className="v3-strip-abbr">{s.abbr}</span>
           <span className="v3-strip-score">{s.score}</span>
         </span>
         <span className="v3-strip-status">
-          {s.live && <span className="ott-live-dot" />}
           {s.status}
           {s.viewers && <span className="v3-strip-viewers"> · {s.viewers}</span>}
         </span>
@@ -140,7 +234,7 @@ export function ScoreStrip({ onPick }: { onPick: (t: Title) => void }) {
     )
   }
   return (
-    <div className="v3-strip" role="region" aria-label="Today's live and upcoming matchups">
+    <div className="v3-strip" role="region" aria-label="Today's live and upcoming matchups" ref={stripRef}>
       <div className="v3-strip-marquee">
         <div className="v3-strip-group">{SCORE_STRIP.map((s) => renderTile(s, 'a'))}</div>
         <div className="v3-strip-group" aria-hidden="true">{SCORE_STRIP.map((s) => renderTile(s, 'b'))}</div>

@@ -423,7 +423,7 @@
   bottom: 0;
   height: 3px;
   background: #60a5fa;
-  animation: ott-thumb-progress 3.5s linear forwards;
+  animation: ott-thumb-progress 5s linear forwards;
 }
 @keyframes ott-thumb-progress {
   from { width: 0; }
