@@ -1295,7 +1295,7 @@ export function StreamingApp() {
               <div className="ott-pop">
                 <div className="ott-pop-title">Alerts</div>
                 {[
-                  { id: 'jordan-lebron', text: '96 Bulls versus 13 Heat is live now', time: '2m ago' },
+                  { id: 'jordan-lebron', text: "'96 Bulls vs. '13 Heat is live now", time: '2m ago' },
                   { id: 'patriots-chiefs', text: "Prime Brady vs. Prime Mahomes starts tonight at 8:00 PM ET", time: '1h ago' },
                   { id: 'orig-film-room', text: 'New episode: The Film Room', time: '3h ago' },
                 ].map((a) => (

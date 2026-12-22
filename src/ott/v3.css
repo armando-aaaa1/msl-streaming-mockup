@@ -1129,7 +1129,7 @@
   .ott-mobile-tabs, .ott-mobile-tabs.is-initial-hidden { transition: none; }
 }
 
-/* Mobile (<= 768px only): keep the longer hero title "96 Bulls versus 13 Heat" on one line,
+/* Mobile (<= 768px only): keep the longer hero title "'96 Bulls vs. '13 Heat" on one line,
    so the hero buttons sit higher and Watch Live is fully visible on shorter phone screens. */
 @media (max-width: 768px) {
   .ott-hero .ott-hero-title.is-long { font-size: clamp(24px, 7.4vw, 32px) !important; }

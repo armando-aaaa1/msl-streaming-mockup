@@ -72,8 +72,8 @@ export const TITLES: Title[] = [
   {
     id: 'jordan-lebron',
     kind: 'matchup',
-    title: '96 Bulls versus 13 Heat',
-    short: '96 Bulls versus 13 Heat',
+    title: "'96 Bulls vs. '13 Heat",
+    short: "'96 Bulls vs. '13 Heat",
     sport: 'Basketball',
     image: IMG.jordanLebronCard,
     badge: 'LIVE',
