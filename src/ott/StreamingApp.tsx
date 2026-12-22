@@ -1189,7 +1189,9 @@ export function StreamingApp() {
     window.scrollTo({ top: 0 })
   }
 
-  const watchGame = (t: Title, feed = 0, mv: Multiview | null = null) => {
+  const [scrollToStats, setScrollToStats] = useState(false)
+  const watchGame = (t: Title, feed = 0, mv: Multiview | null = null, toStats = false) => {
+    setScrollToStats(toStats)
     setDetail(null)
     setPlayer(null)
     setSearchOpen(false)
@@ -1374,7 +1376,7 @@ export function StreamingApp() {
             list={list}
             onPlay={play}
             onToggleList={toggleList}
-            onStats={(t) => watchGame(t)}
+            onStats={(t) => watchGame(t, 0, null, true)}
             onMultiview={(t) => openMultiview(MULTIVIEWS.find((m) => m.ids.includes(t.id)) ?? MULTIVIEWS[0])}
           />
           <div className="ott-home-body v3-home-body">
@@ -1454,6 +1456,7 @@ export function StreamingApp() {
           t={byId(watchId)}
           feed={watchFeed}
           multi={multi}
+          scrollToStats={scrollToStats}
           onBack={backToHub}
           onSwitch={(t) => {
             setMulti(null)

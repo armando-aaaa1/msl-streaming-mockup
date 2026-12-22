@@ -1012,3 +1012,100 @@
   .v3-strip-group[aria-hidden="true"] { display: flex; }
   .v3-strip-marquee { gap: 8px; }
 }
+
+/* ===== Mobile QA fixes (<= 768px only; desktop untouched) ===== */
+@media (max-width: 768px) {
+  /* 1 + 2. Watch Live / Live Stats / Multiview: grid tracks must be allowed to shrink below
+     their min-content width, otherwise the single column stays ~790px (watch) / ~406px (multiview) */
+  .v3-watch-layout { grid-template-columns: minmax(0, 1fr); }
+  .v3-watch-layout > * { min-width: 0; max-width: 100%; }
+  .v3-watch-stats { grid-template-columns: minmax(0, 1fr); }
+  .v3-watch-stats > * { min-width: 0; }
+  .v3-stage.is-multi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .v3-stage-cell { min-width: 0; }
+  .v3-feeds { min-width: 0; max-width: 100%; }
+  .v3-feed { width: 132px; }
+
+  /* score bug wraps instead of running off the right edge of the video */
+  .v3-stage-bug { right: 10px; left: 10px; top: 10px; flex-wrap: wrap; row-gap: 2px; column-gap: 8px; padding: 5px 9px; font-size: 13px; }
+  .v3-bug-score strong { font-size: 15px; }
+  .v3-bug-clock, .v3-bug-viewers { padding-left: 8px; }
+  /* the watermark logo (142px wide) would sit on top of the wrapped score bug: move it to the bottom-right corner */
+  .v3-stage-logo { top: auto; bottom: 14px; right: 12px; height: 18px; }
+
+  /* multiview tile score bugs / names fit inside each tile */
+  .v3-cell-bug { left: 6px; top: 6px; right: auto; max-width: calc(100% - 12px); font-size: 10.5px; padding: 2px 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .v3-stage-cell:has(.v3-cell-audio) .v3-cell-bug { max-width: calc(100% - 12px); top: 26px; }
+  .v3-cell-audio { right: 6px; top: 5px; font-size: 10px; padding: 2px 5px; }
+  .v3-cell-name { left: 6px; right: 6px; bottom: 6px; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* controls row: keep Multiview / Exit / Fullscreen on screen */
+  .v3-controls { flex-wrap: wrap; row-gap: 8px; }
+  .v3-controls-left { min-width: 0; flex: 1 1 auto; }
+  .v3-controls-right { flex: 0 0 auto; margin-left: auto; }
+  .v3-ctl-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* 3. Schedule & Replays: stacked mobile rows instead of squished table columns.
+     The match button and its text wrapper become display:contents so the thumbnail, title
+     and sub-line join the row grid directly. */
+  .v3-sched-header { display: none; }
+  .v3-sched-row {
+    grid-template-columns: 112px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "thumb title title"
+      "thumb sub   sub"
+      "thumb when  cta"
+      "thumb views cta";
+    column-gap: 12px;
+    row-gap: 3px;
+    padding: 12px;
+    align-items: center;
+  }
+  .v3-sched-match, .v3-sched-text { display: contents; }
+  .v3-sched-thumb { grid-area: thumb; width: 112px; align-self: center; }
+  .v3-sched-title { grid-area: title; font-size: 15px; line-height: 1.25; align-self: end; }
+  .v3-sched-sub { grid-area: sub; line-height: 1.3; }
+  .v3-sched-when { grid-area: when; font-size: 12.5px; align-self: center; }
+  .v3-sched-viewers { grid-area: views; font-size: 12px; }
+  .v3-sched-cta { grid-area: cta; align-self: center; }
+  .v3-sched-cta .v3-btn-ghost, .v3-sched-cta .v3-btn-solid { white-space: nowrap; min-height: 36px; }
+
+  /* 5. Originals hero: clean 16:9 picture on top, copy + buttons below it */
+  .ott-orig-hero {
+    display: flex;
+    flex-direction: column;
+    height: auto !important;
+    min-height: 0 !important;
+    margin-top: 0 !important;
+    overflow: visible !important;
+    background: #090b10;
+  }
+  .ott-orig-hero > img { width: 100%; height: auto !important; aspect-ratio: 16 / 9; object-fit: cover; }
+  .ott-orig-hero-fade { display: none !important; }
+  .ott-orig-hero-content {
+    position: static !important;
+    width: auto !important;
+    padding: 14px 16px 6px;
+  }
+  .ott-orig-hero .ott-hero-title { font-size: 32px; line-height: 1.08; }
+  .ott[data-theme="light"] .ott-orig-hero .ott-hero-title,
+  .ott[data-theme="light"] .ott-orig-hero .ott-hero-desc { color: #f5f7fa; }
+  .ott-orig-hero .ott-hero-kicker-text { color: #e5e7eb; opacity: 1; }
+  .ott[data-theme="light"] .ott-orig-hero .ott-hero-kicker-text { color: #e5e7eb !important; }
+
+  /* 7. Toast sits above the fixed bottom tab bar */
+  .ott-toast {
+    bottom: calc(60px + env(safe-area-inset-bottom, 0px) + 14px);
+    max-width: calc(100vw - 32px);
+    text-align: center;
+  }
+}
+@media (max-width: 360px) {
+  .v3-sched-row { grid-template-columns: 96px minmax(0, 1fr) auto; column-gap: 10px; padding: 10px; }
+  .v3-sched-thumb { width: 96px; }
+  .v3-feed { width: 120px; }
+}
+
+/* 4. Profile "A" button: `.ott button { background: 0 0 }` wiped the blue gradient, leaving
+   white text on the light top bar. Restore the gradient on every screen size. */
+.ott button.ott-avatar { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }

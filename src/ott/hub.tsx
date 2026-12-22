@@ -635,6 +635,7 @@ export function WatchView({
   t,
   feed,
   multi,
+  scrollToStats = false,
   onBack,
   onSwitch,
   onMulti,
@@ -643,6 +644,7 @@ export function WatchView({
   t: Title
   feed: number
   multi: Multiview | null
+  scrollToStats?: boolean
   onBack: () => void
   onSwitch: (t: Title) => void
   onMulti: (mv: Multiview) => void
@@ -660,6 +662,20 @@ export function WatchView({
     setAngle(Math.min(feed, 3))
     setFocus(0)
   }, [t.id, feed])
+
+  /* "Live Stats" entry point: land on the stats panel instead of the top of the player */
+  useEffect(() => {
+    if (!scrollToStats) return
+    const h = window.setTimeout(() => {
+      const el = document.getElementById('v3-live-stats')
+      if (!el) return
+      const nav = document.querySelector<HTMLElement>('.ott-nav')
+      const offset = (nav?.getBoundingClientRect().height ?? 0) + 12
+      const top = el.getBoundingClientRect().top + window.scrollY - offset
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' })
+    }, 80)
+    return () => window.clearTimeout(h)
+  }, [scrollToStats, t.id])
 
   const others = MATCHUPS.filter((x) => x.id !== t.id)
   const otherLive = others.filter((x) => x.badge === 'LIVE')
@@ -812,7 +828,7 @@ export function WatchView({
           )}
 
           {mainHub && (
-            <div className="v3-watch-stats">
+            <div className="v3-watch-stats" id="v3-live-stats">
               <section className="v3-panel">
                 <h3>
                   <BarChart3 size={16} /> {live ? 'Live ' : ''}Matchup Stats · {mainHub.statsTitle}
