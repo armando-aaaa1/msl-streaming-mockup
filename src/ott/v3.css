@@ -1109,3 +1109,28 @@
 /* 4. Profile "A" button: `.ott button { background: 0 0 }` wiped the blue gradient, leaving
    white text on the light top bar. Restore the gradient on every screen size. */
 .ott button.ott-avatar { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+
+/* ===== Mobile (<= 768px only): hide the bottom tab bar (Home / Browse / Schedule & Replays /
+   Originals / My List) on the initial Home screen so the hero's Watch Live button is fully
+   visible on load; it slides up once the user scrolls down. Desktop untouched. ===== */
+@media (max-width: 768px) {
+  .ott-mobile-tabs {
+    transition: transform 0.25s ease, opacity 0.25s ease, visibility 0s linear 0s;
+  }
+  .ott-mobile-tabs.is-initial-hidden {
+    transform: translateY(110%);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform 0.25s ease, opacity 0.25s ease, visibility 0s linear 0.25s;
+  }
+}
+@media (max-width: 768px) and (prefers-reduced-motion: reduce) {
+  .ott-mobile-tabs, .ott-mobile-tabs.is-initial-hidden { transition: none; }
+}
+
+/* Mobile (<= 768px only): keep the longer hero title "96 Bulls versus 13 Heat" on one line,
+   so the hero buttons sit higher and Watch Live is fully visible on shorter phone screens. */
+@media (max-width: 768px) {
+  .ott-hero .ott-hero-title.is-long { font-size: clamp(24px, 7.4vw, 32px) !important; }
+}

@@ -361,7 +361,7 @@ function Hero({
           <MslLogo variant="white" className="ott-hero-brand-logo" />
           <span className="ott-hero-kicker-text">{t.badge === 'LIVE' ? 'MATRIX SPORTS LEAGUE · LIVE EVENT' : 'FEATURED'}</span>
         </div>
-        <h1 className="ott-hero-title">{t.short}</h1>
+        <h1 className={'ott-hero-title' + (t.id === 'jordan-lebron' ? ' is-long' : '')}>{t.short}</h1>
         <div className="ott-hero-meta">
           {t.badge === 'LIVE' && <LiveBadge />}
           {t.viewers && <span className="ott-hero-meta-item">{t.viewers}</span>}
@@ -1295,7 +1295,7 @@ export function StreamingApp() {
               <div className="ott-pop">
                 <div className="ott-pop-title">Alerts</div>
                 {[
-                  { id: 'jordan-lebron', text: 'Jordan vs. LeBron is live now', time: '2m ago' },
+                  { id: 'jordan-lebron', text: '96 Bulls versus 13 Heat is live now', time: '2m ago' },
                   { id: 'patriots-chiefs', text: "Prime Brady vs. Prime Mahomes starts tonight at 8:00 PM ET", time: '1h ago' },
                   { id: 'orig-film-room', text: 'New episode: The Film Room', time: '3h ago' },
                 ].map((a) => (
@@ -1346,7 +1346,9 @@ export function StreamingApp() {
         </div>
       </nav>
 
-      <div className="ott-mobile-tabs">
+      <div
+        className={'ott-mobile-tabs' + (view === 'home' && !scrolled ? ' is-initial-hidden' : '')}
+      >
         {VIEWS.map((v) => (
           <button key={v.id} className={`ott-nav-link ${view === v.id ? 'is-active' : ''}`} onClick={() => go(v.id)}>
             {v.id === 'schedule' && <span className="ott-live-dot ott-nav-dot" />}

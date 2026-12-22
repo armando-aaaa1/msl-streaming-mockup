@@ -72,15 +72,15 @@ export const TITLES: Title[] = [
   {
     id: 'jordan-lebron',
     kind: 'matchup',
-    title: 'Jordan vs. LeBron',
-    short: 'Jordan vs. LeBron',
+    title: '96 Bulls versus 13 Heat',
+    short: '96 Bulls versus 13 Heat',
     sport: 'Basketball',
     image: IMG.jordanLebronCard,
     badge: 'LIVE',
     meta: ['LIVE NOW', '4K HDR', 'Dolby Atmos', '1.4M watching'],
-    description: 'Matrix Sports League live event: Michael Jordan and the 1996 Bulls take on LeBron James and the 2013 Heat. A matchup that could never have happened, live now.',
+    description: 'Matrix Sports League live event: the 1996 Bulls take on the 2013 Heat. A matchup that could never have happened, live now.',
     longDescription:
-      "Michael Jordan and the 1996 Bulls face LeBron James and the 2013 Heat on a neutral floor inside the Matrix. Every possession is replayed from four angles, with live win probability and a coach's film room you can switch to at any time.",
+      "The 1996 Bulls face the 2013 Heat on a neutral floor inside the Matrix. Every possession is replayed from four angles, with live win probability and a coach's film room you can switch to at any time.",
     viewers: '1.4M watching',
     scorebug: 'Q4 2:14  ·  JORDAN 104 - LEBRON 101',
     rating: 'TV-PG',
@@ -88,7 +88,7 @@ export const TITLES: Title[] = [
     duration: 'Live',
     specs: [
       { label: 'Venue', value: 'MSL Arena, neutral floor' },
-      { label: 'Era', value: "Jordan '96 Bulls vs. LeBron '13 Heat" },
+      { label: 'Era', value: "'96 Bulls vs. '13 Heat" },
       { label: 'Format', value: 'Single live event' },
       { label: 'Broadcast crew', value: crew('Marv Albert', 'Reggie Miller') },
     ],
@@ -832,7 +832,7 @@ export const GAME_HUBS: Record<string, GameHub> = {
       { time: 'Q3 0:48', text: 'Jordan splits two defenders for the and-one', tag: 'Jordan +3' },
       { time: 'Q1 8:15', text: 'Opening tip won by the Bulls' },
     ],
-    feeds: ['Main Broadcast · 4K HDR', 'Courtside Cam', 'Iso Cam · Jordan vs. LeBron', "Coach's Film Room"],
+    feeds: ['Main Broadcast · 4K HDR', 'Courtside Cam', 'Iso Cam', "Coach's Film Room"],
   },
   'bulls-warriors': {
     a: { name: "'96 Bulls", sub: 'Series tied 1-1', score: '82' },
