@@ -805,3 +805,197 @@
   .ott-hero-slide .v3-soccer .v3-soccer-crest { top: 64px !important; }
   .ott-hero-slide .v3-soccer .v3-soccer-vs { top: 64px !important; }
 }
+
+/* ===== Mobile: keep pictures clean, text moves below the artwork (<= 768px only; desktop untouched) ===== */
+@media (max-width: 768px) {
+  /* --- Home hero: full-bleed image on top, all copy/CTAs in a dark body below it --- */
+  .ott-hero {
+    display: flex !important;
+    flex-direction: column;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    background: #090b10;
+  }
+  .ott-hero-slide {
+    top: 0 !important;
+    bottom: auto !important;
+    height: 56.25vw !important;
+    overflow: hidden;
+  }
+  .ott-hero-slide::after { display: none !important; }
+  .ott-hero-vignette-left, .ott-hero-vignette-bottom, .ott-hero-vignette-top { display: none !important; }
+  .ott-hero .ott-hero-content {
+    position: relative !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: auto !important;
+    margin-top: 56.25vw;
+    padding: 14px 16px 16px !important;
+    background: #090b10;
+  }
+  /* soccer hero crests centered in the clean 16:9 image band */
+  .ott-hero-slide .v3-soccer .v3-soccer-crest { height: 68% !important; top: 50% !important; }
+  .ott-hero-slide .v3-soccer .v3-soccer-crest-bra { left: 27% !important; }
+  .ott-hero-slide .v3-soccer .v3-soccer-vs { left: 50% !important; top: 50% !important; font-size: 30px !important; }
+  .ott-hero-slide .v3-soccer .v3-soccer-crest-arg { left: 73% !important; }
+
+  /* --- Cards: dark card body; badges / scores / titles sit under the thumbnail --- */
+  .ott-card {
+    padding-bottom: 10px;
+    background: #11151d;
+    border-radius: 8px;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
+  }
+  .ott-card-media {
+    container-type: inline-size;
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    align-content: flex-start;
+    column-gap: 6px;
+    aspect-ratio: auto !important;
+    overflow: visible !important;
+    background: transparent;
+    border-radius: 8px;
+    box-shadow: none;
+  }
+  .ott-card-media > img {
+    flex: 0 0 100%;
+    width: 100%;
+    height: auto !important;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 8px 8px 0 0;
+  }
+  .ott-card-media > .v3-soccer {
+    position: relative !important;
+    inset: auto !important;
+    flex: 0 0 100%;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 8px 8px 0 0;
+    overflow: visible;
+  }
+  .ott-card-media .ott-card-badge,
+  .ott-card-media .v3-card-fan,
+  .ott-card-media .ott-scorebug {
+    position: static !important;
+    inset: auto !important;
+    margin: 8px 0 0 10px;
+    order: 2;
+  }
+  .ott-card-media .v3-card-fan { order: 3; margin-left: 0; }
+  .ott-card-media .ott-scorebug { order: 4; background: rgba(255, 255, 255, 0.07); }
+  /* watch progress stays pinned to the bottom edge of the picture */
+  .ott-card-media .ott-progress {
+    top: calc(56.25cqw - 11px) !important;
+    bottom: auto !important;
+  }
+
+  /* soccer / CFB art badges: art keeps its 16:9 box, badges are placed just under it
+     (absolute, so they never stretch the art) and the reserved strip holds them */
+  .ott-card-media > .v3-soccer { margin-bottom: 32px; }
+  .ott-card-media .v3-soccer .v3-soccer-live,
+  .ott-card-media .v3-soccer .v3-soccer-fan,
+  .ott-card-media .v3-soccer .v3-soccer-score {
+    top: calc(100% + 8px) !important;
+    bottom: auto !important;
+    transform: none !important;
+  }
+  .ott-card-media .v3-soccer .v3-soccer-live { left: 10px !important; }
+  .ott-card-media .v3-soccer .v3-soccer-fan { left: 67px !important; right: auto !important; }
+  .ott-card-media .v3-cfb .v3-soccer-score { left: 67px !important; }
+  .ott-card-media .v3-soccer:not(.v3-cfb) .v3-soccer-score { left: 155px !important; }
+
+  /* hover panel: never paints over the picture; its action buttons + (when the card has
+     no caption) its title/meta move into the body under the thumbnail */
+  .ott-card-media .ott-card-hover {
+    display: block !important;
+    position: static !important;
+    inset: auto !important;
+    order: 6;
+    flex: 0 0 100%;
+    width: 100%;
+    opacity: 1 !important;
+    transform: none !important;
+    background: none !important;
+    padding: 8px 10px 0 !important;
+  }
+  .ott-card-media .ott-card-actions { margin-bottom: 0; }
+  .ott-card-media .ott-card-actions .ott-round { width: 34px; height: 34px; }
+  .ott-card:has(> .ott-card-caption) .ott-card-hover-title,
+  .ott-card:has(> .ott-card-caption) .ott-card-hover-meta { display: none !important; }
+  .ott-card:not(:has(> .ott-card-caption)) .ott-card-actions { margin-bottom: 8px; }
+  .ott-card:not(:has(> .ott-card-caption)) .ott-card-hover-title {
+    font-size: 14.5px; font-weight: 600; color: #eef1f6; white-space: normal; overflow: visible;
+  }
+  .ott-card-caption { padding: 8px 10px 0; }
+
+  /* --- Multiview cards: tile grid on top, label/title/meta in the body below --- */
+  .v3-mv {
+    container-type: inline-size;
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    align-content: flex-start;
+    column-gap: 8px;
+    aspect-ratio: auto !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: #11151d;
+    padding-bottom: 10px;
+  }
+  .v3-mv .v3-mv-grid {
+    position: relative !important;
+    inset: auto !important;
+    flex: 0 0 100%;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 8px 8px 0 0;
+    overflow: hidden;
+  }
+  .v3-mv .v3-mv-badge {
+    position: static !important;
+    inset: auto !important;
+    order: 2;
+    margin: 8px 0 0 10px;
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .v3-mv .v3-mv-play {
+    position: static !important;
+    inset: auto !important;
+    transform: none !important;
+    order: 3;
+    margin: 8px 10px 0 auto;
+    width: 34px;
+    height: 34px;
+  }
+  .v3-mv .v3-mv-caption {
+    position: static !important;
+    inset: auto !important;
+    order: 4;
+    flex: 0 0 100%;
+    width: 100%;
+    padding: 8px 10px 0 !important;
+    background: none !important;
+  }
+
+  /* light theme */
+  .ott[data-theme="light"] .ott-card-media .ott-scorebug { background: rgba(15, 23, 42, 0.06); color: #0b1220; }
+  .ott[data-theme="light"] .ott-card-media .ott-chip-original { background: #0b1220; color: #fff; }
+  .ott[data-theme="light"] .ott-card-media .ott-card-actions .ott-round { border-color: rgba(15, 23, 42, 0.35) !important; color: #0b1220 !important; background: rgba(15, 23, 42, 0.04) !important; }
+  .ott[data-theme="light"] .ott-card-media .ott-card-actions .ott-round-white { background: #0b1220 !important; color: #fff !important; border-color: #0b1220 !important; }
+  .ott[data-theme="light"] .ott-card-media .ott-card-actions .ott-round-on { background: #2563eb !important; border-color: #2563eb !important; color: #fff !important; }
+  .ott[data-theme="light"] .v3-mv-badge { background: rgba(15, 23, 42, 0.07); color: #0b1220; }
+  .ott[data-theme="light"] .v3-mv-play { background: #0b1220; color: #fff; }
+  .ott[data-theme="light"] .ott-card, .ott[data-theme="light"] .v3-mv { background: #ffffff; box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.1); }
+  .ott[data-theme="light"] .ott-card-caption-title,
+  .ott[data-theme="light"] .ott-card:not(:has(> .ott-card-caption)) .ott-card-hover-title { color: #0b1220; }
+  .ott[data-theme="light"] .v3-mv-title { color: #0b1220; }
+  .ott[data-theme="light"] .v3-mv-sub { color: #475569; }
+}
+@media (max-width: 360px) {
+  .ott-card-media .v3-soccer:not(.v3-cfb) .v3-soccer-score { font-size: 11px; }
+}
